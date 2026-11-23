@@ -4,6 +4,7 @@
  * s2Member's PayPal Checkout (REST) handler.
  *
  * Server-side entrypoint for PayPal Checkout operations used by s2Member shortcodes:
+ * - start: materialize a cache-safe purchase definition into durable checkout state.
  * - Buy Now: create_order + capture_order (one-time payments).
  * - Subscriptions (membership level): create_subscription/get_plan_id + confirm_subscription.
  * - output="url|anchor": redirect/return flow (does not create orders on page load).
@@ -64,17 +65,40 @@ if(!class_exists('c_ws_plugin__s2member_paypal_checkout_in'))
 				echo wp_json_encode(array('error' => 'missing_op_or_token'));
 				exit();
 			}
-			$raw = c_ws_plugin__s2member_utils_encryption::decrypt($t);
+			//261123.0259 Only checkout-start operations may turn a cache-safe purchase definition into durable runtime state.
+			$materialize_allowed = in_array($op, array('start', 'redirect'), TRUE);
+			$resolved = c_ws_plugin__s2member_paypal_utilities::paypal_checkout_button_transport_resolve($t, $materialize_allowed);
+			$compact_started = !empty($resolved['materialized']);
 
-			//260808 Safely unserialize the PayPal checkout token.
-			$token = c_ws_plugin__s2member_utils_arrays::maybe_unserialize($raw);
+			//261123.0259 Keep a local legacy fallback for cached/in-flight links created before compact transports; the unified resolver exposes the same compatibility to other callers.
+			if(!$resolved && strpos($t, 's2ppd1.') !== 0 && strpos($t, 's2ppr1.') !== 0)
+			{
+				$raw = c_ws_plugin__s2member_utils_encryption::decrypt($t);
+				$token = c_ws_plugin__s2member_utils_arrays::maybe_unserialize($raw);
+				$resolved = is_array($token) ? array('ok' => TRUE, 'legacy' => TRUE, 'token' => $token) : FALSE;
+			}
+			$token = !empty($resolved['token']) && is_array($resolved['token']) ? $resolved['token'] : FALSE;
 
-			if(!is_array($token))
-				$token = false;
-
-			if(!$token || !is_array($token))
+			if(!$token)
 			{
 				echo wp_json_encode(array('error' => 'invalid_token'));
+				exit();
+			}
+
+			if($compact_started)
+				$t = (string)$resolved['checkout_t'];
+
+			if($compact_started && $op === 'start')
+			{
+				echo wp_json_encode(array('checkout_t' => $t, 'invoice' => !empty($token['invoice']) ? (string)$token['invoice'] : ''));
+				exit();
+			}
+
+			if($compact_started && $op === 'redirect')
+			{
+				//261123.0259 Establish the short durable reference in a separate browser hop so a lost first response cannot duplicate provider-side work.
+				$endpoint = home_url('/?s2member_paypal_checkout=1');
+				wp_redirect($endpoint.'&s2member_paypal_checkout_op=redirect&s2member_paypal_checkout_t='.rawurlencode($t));
 				exit();
 			}
 			//260928.1645 Never write a reusable signed Gateway Checkout browser token to PayPal debug logs; the encrypted shortcode token remains available to the handler itself.
