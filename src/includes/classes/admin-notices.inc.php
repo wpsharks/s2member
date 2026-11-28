@@ -207,6 +207,20 @@ if(!class_exists('c_ws_plugin__s2member_admin_notices'))
 		{
 			if(!current_user_can('manage_options') || (is_multisite() && !is_super_admin()))
 				return;
+
+			//261128.1753 An explicit Allow or Block choice means the administrator has reviewed this migration notice; only the undecided default policy should warn.
+			$saved_options = get_option('ws_plugin__s2member_options', array());
+			$legacy_policy = (is_array($saved_options) && isset($saved_options['paypal_proxy_legacy_policy'])) ? (string)$saved_options['paypal_proxy_legacy_policy'] : 'default';
+			if($legacy_policy === 'allow' || $legacy_policy === 'block')
+				return;
+
+			//261128.1753 PayPal options are saved after admin notices render, so also honor an explicit valid choice on the current save request.
+			if(!empty($_POST['ws_plugin__s2member_options_save']) && is_string($_POST['ws_plugin__s2member_options_save'])
+			   && wp_verify_nonce($_POST['ws_plugin__s2member_options_save'], 'ws-plugin--s2member-options-save')
+			   && isset($_POST['ws_plugin__s2member_paypal_proxy_legacy_policy']) && is_string($_POST['ws_plugin__s2member_paypal_proxy_legacy_policy'])
+			   && in_array(trim(wp_unslash($_POST['ws_plugin__s2member_paypal_proxy_legacy_policy'])), array('allow', 'block'), true))
+				return;
+
 			//261117.2250 Only a previously authenticated legacy request records this value; do not alarm every site on activation.
 			$last = get_option('ws_plugin__s2member_paypal_proxy_legacy_last_used', FALSE);
 			if(!is_numeric($last) || (int)$last < 1)
