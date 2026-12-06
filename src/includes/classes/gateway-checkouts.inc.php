@@ -422,6 +422,29 @@ if(!class_exists('c_ws_plugin__s2member_gateway_checkouts'))
 		}
 
 		/**
+		 * Atomically remembers a value for one gateway object generation; concurrent retries reuse the winning value.
+		 * @since 261205.1746
+		 * @return mixed Stored value, or FALSE if the checkout/generation does not match.
+		 */
+		public static function remember_generation_context($checkout_id, $gateway, $generation_key, $generation, $key, $value)
+		{
+			if(!$gateway || !$generation_key || !$key || (int)$generation < 1 || $value === FALSE)
+				return FALSE;
+			$state = self::mutate_state($checkout_id, function($state) use ($gateway, $generation_key, $generation, $key, $value) {
+				if((string)$state['gateway'] !== (string)$gateway || (string)$state['fulfillment_status'] === 'fulfilled')
+					return FALSE;
+				$context = isset($state['context']) ? (array)$state['context'] : array();
+				if(max(1, (int)@$context[$generation_key]) !== (int)$generation)
+					return FALSE;
+				if(!array_key_exists($key, $context))
+					$context[$key] = $value;
+				$state['context'] = $context;
+				return $state;
+			});
+			return is_array($state) && array_key_exists($key, $state['context']) ? $state['context'][$key] : FALSE;
+		}
+
+		/**
 		 * Stores private encrypted recovery context for a Gateway Checkout.
 		 *
 		 * @package s2Member\Gateway_Checkouts
