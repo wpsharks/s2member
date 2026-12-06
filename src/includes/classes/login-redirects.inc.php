@@ -51,11 +51,6 @@ if(!class_exists('c_ws_plugin__s2member_login_redirects'))
 
 			if(is_string($username) && $username && is_object($user) && !empty($user->ID) && ($user_id = $user->ID))
 			{
-				update_user_option($user_id, 's2member_last_login_time', time());
-
-				$logins = (int)get_user_option('s2member_login_counter', $user_id) + 1;
-				update_user_option($user_id, 's2member_login_counter', $logins);
-
 				if(!get_user_option('s2member_registration_ip', $user_id))
 					update_user_option($user_id, 's2member_registration_ip', c_ws_plugin__s2member_utils_ip::current());
 
@@ -68,6 +63,15 @@ if(!class_exists('c_ws_plugin__s2member_login_redirects'))
 				if($username !== 'demo' && !is_super_admin($user_id) // Exclude the `demo` user, super admins, and anyone who can edit posts.
 				   && !apply_filters('ws_plugin__s2member_disable_login_ip_restrictions', $user->has_cap('edit_posts') ? TRUE : FALSE, get_defined_vars())
 				) $ok = c_ws_plugin__s2member_ip_restrictions::ip_restrictions_ok(c_ws_plugin__s2member_utils_ip::current(), strtolower($username));
+
+				//261206.0508 Count only logins accepted by the IP restriction check, before login-count-based redirections.
+				if($ok)
+				{
+					update_user_option($user_id, 's2member_last_login_time', time());
+
+					$logins = (int)get_user_option('s2member_login_counter', $user_id) + 1;
+					update_user_option($user_id, 's2member_login_counter', $logins);
+				}
 
 				if(apply_filters('ws_plugin__s2member_login_redirection_always_http', force_ssl_admin() && stripos(get_option('siteurl'), 'https://') !== 0))
 					if(!empty($_REQUEST['redirect_to']) && is_string($_REQUEST['redirect_to']) && strpos($_REQUEST['redirect_to'], 'wp-admin') === FALSE)
