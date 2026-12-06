@@ -491,6 +491,24 @@ if(!class_exists('c_ws_plugin__s2member_utils_users'))
 		}
 
 		/**
+		 * Return the provisional finite-collection EOT only for a verified notification of this exact subscription.
+		 * @since 261206.1240
+		 */
+		public static function stripe_notification_finite_eot($user_id, $paypal)
+		{
+			if(empty($paypal['proxy_verified']) || $paypal['proxy_verified'] !== 'stripe' || empty($paypal['subscr_id']) || empty($paypal['subscr_cid'])
+			   || (string)get_user_option('s2member_subscr_gateway', $user_id) !== 'stripe'
+			   || (string)get_user_option('s2member_subscr_id', $user_id) !== (string)$paypal['subscr_id']
+			   || (string)get_user_option('s2member_subscr_cid', $user_id) !== (string)$paypal['subscr_cid']) return 0;
+			$time = (int)get_user_option('s2member_auto_eot_time', $user_id);
+			$details = get_user_option('s2member_auto_eot_details', $user_id);
+			//261206.1240 A manual EOT (including a changed timestamp) must retain the existing precedence over gateway notifications.
+			return $time > 0 && is_array($details) && isset($details['time'], $details['source'], $details['subscr_id'])
+			       && (int)$details['time'] === $time && $details['source'] === 'stripe_finite_collection'
+			       && $details['subscr_id'] === (string)$paypal['subscr_id'] ? $time : 0;
+		}
+
+		/**
 		 * Interpret Stripe's subscription billing dates without modifying the subscription or membership.
 		 * Supports legacy and item-level billing periods, for s2Member's single-plan subscriptions.
 		 *
@@ -501,13 +519,16 @@ if(!class_exists('c_ws_plugin__s2member_utils_users'))
 		 * @param string $favor fixed or next.
 		 * @return array EOT/next-payment information.
 		 */
-		public static function stripe_subscription_eot($subscription, $now, $grace_time, $favor = 'fixed')
+		public static function stripe_subscription_eot($subscription, $now, $grace_time, $favor = 'fixed', $subscr_access_through = 0)
 		{
 			$unknown = array('type' => '', 'time' => 0, 'tense' => '', 'debug' => 'Unable to determine the Stripe subscription billing date.');
 			$result = function($type, $time, $debug) use($now) {
 				return array('type' => $type, 'time' => $time, 'tense' => $time <= $now ? 'past' : 'future', 'debug' => $debug);
 			};
 			if(!is_object($subscription) || empty($subscription->id)) return $unknown;
+			//261206.0920 An ended subscription can retain prepaid access after Stripe stopped billing. A live subscription's coverage is not a fixed EOT or its next billing date.
+			if($subscr_access_through > 0 && (!empty($subscription->ended_at) || (isset($subscription->status) && $subscription->status === 'canceled')))
+				return $result('fixed', (int)$subscr_access_through + $grace_time, 'Confirmed Stripe subscription access-through + grace time.');
 			if(!empty($subscription->ended_at))
 				return $result('fixed', (int)$subscription->ended_at + $grace_time, 'The Stripe API says this subscription ended on this date + grace time.');
 
@@ -634,9 +655,7 @@ if(!class_exists('c_ws_plugin__s2member_utils_users'))
 				? 0
 				: c_ws_plugin__s2member_utils_time::auto_eot_time($user->ID, $ipn_signup_vars['period1'], $ipn_signup_vars['period3']);
 
-			//260828.0710 !!! TO-DO: Track a gateway-independent `s2member_access_through_time`, meaning the end of the latest confirmed entitlement period, before EOT grace.
-			// 1. On signup/received payment, save the provider's then-current next billing/period-end time as access-through. Failed payments never advance it. 2. Cancellation/EOT should use this value when available, even if already past.
-			// 3. For older users without it, estimate conservatively from provider billing schedule + signup vars/last successful payment when reliable; otherwise keep the existing estimated EOT fallback.
+			//261206.0920 Stripe now records confirmed invoice coverage in s2member_subscr_access_through; other gateways retain their existing date lookups until integrated.
 			if($check_gateway) switch($subscr_gateway) // A bit different for each payment gateway.
 			{
 				case 'paypal': // PayPal (legacy Pro NVP/Payflow + PayPal Checkout REST).
@@ -818,7 +837,8 @@ if(!class_exists('c_ws_plugin__s2member_utils_users'))
 					if(!is_object($stripe_subscription = c_ws_plugin__s2member_pro_stripe_utilities::get_customer_subscription($subscr_cid, $subscr_id)) || empty($stripe_subscription->id))
 						return array_merge($empty_response, array('debug' => 'No fixed EOT, and the Stripe API says there is no subscription for this user.'));
 
-					return self::stripe_subscription_eot($stripe_subscription, $now, $grace_time, $favor);
+					//261206.0920 Use coverage only after the provider lookup verified the current subscription and customer; saved/manual EOTs still take precedence above.
+					return self::stripe_subscription_eot($stripe_subscription, $now, $grace_time, $favor, self::get_user_subscr_access_through($user->ID, 'stripe', $subscr_id));
 
 					break; // Break switch.
 

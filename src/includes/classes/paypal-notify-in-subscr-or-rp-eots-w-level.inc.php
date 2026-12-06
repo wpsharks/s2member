@@ -133,7 +133,11 @@ if(!class_exists('c_ws_plugin__s2member_paypal_notify_in_subscr_or_rp_eots_w_lev
 							if($stripe_covered_eot > time()) $is_delayed_eot = TRUE;
 						}
 
-						if((!$is_refund_or_reversal && !$is_delayed_eot && !get_user_option('s2member_auto_eot_time', $user_id))
+						//261206.1240 A gateway's actual terminal event can shorten our provisional finite collection cutoff, but never override a manual EOT or extend the agreed term.
+						$stripe_finite_eot = (!$is_refund_or_reversal && $paypal['txn_type'] === 'subscr_eot') ? c_ws_plugin__s2member_utils_users::stripe_notification_finite_eot($user_id, $paypal) : 0;
+						$replace_finite_eot = $stripe_finite_eot && (!$stripe_covered_eot || $stripe_covered_eot < $stripe_finite_eot);
+
+						if((!$is_refund_or_reversal && !$is_delayed_eot && (!get_user_option('s2member_auto_eot_time', $user_id) || $replace_finite_eot))
 						   || ($is_refund_or_reversal && $is_partial_refund && $GLOBALS['WS_PLUGIN__']['s2member']['o']['triggers_immediate_eot'] === 'refunds,partial_refunds,reversals')
 						   || ($is_refund_or_reversal && !$is_partial_refund && $GLOBALS['WS_PLUGIN__']['s2member']['o']['triggers_immediate_eot'] === 'refunds,partial_refunds,reversals')
 						   || ($is_refund_or_reversal && !$is_partial_refund && $GLOBALS['WS_PLUGIN__']['s2member']['o']['triggers_immediate_eot'] === 'refunds,reversals')
@@ -336,7 +340,7 @@ if(!class_exists('c_ws_plugin__s2member_paypal_notify_in_subscr_or_rp_eots_w_lev
 							}
 							else $paypal['s2member_log'][] = 'Unable to (demote|delete) Member. The existing User ID is associated with an Administrator. Stopping here. Otherwise, an Administrator could lose access.';
 						}
-						else if($is_delayed_eot && !get_user_option('s2member_auto_eot_time', $user_id))
+						else if($is_delayed_eot && (!get_user_option('s2member_auto_eot_time', $user_id) || $replace_finite_eot))
 						{
 							if(!$user->has_cap('administrator')) // Do NOT process this routine on Administrators.
 							{
