@@ -419,6 +419,78 @@ if(!class_exists('c_ws_plugin__s2member_utils_users'))
 		}
 
 		/**
+		 * Latest confirmed access-through time of the member's currently associated subscription, before grace time.
+		 * @since 261206.0752
+		 */
+		public static function get_user_subscr_access_through($user_id, $gateway, $subscr_id)
+		{
+			if(!$user_id || !$gateway || !$subscr_id || (string)get_user_option('s2member_subscr_gateway', $user_id) !== (string)$gateway
+			   || (string)get_user_option('s2member_subscr_id', $user_id) !== (string)$subscr_id)
+				return 0;
+			$data = get_user_option('s2member_subscr_access_through', $user_id);
+			if(!is_array($data) || empty($data[$gateway][$subscr_id]) || !is_array($data[$gateway][$subscr_id]))
+				return 0;
+
+			$time = 0;
+			foreach($data[$gateway][$subscr_id] as $through => $reference_id)
+				if(is_int($through) && $through > $time && is_string($reference_id) && $reference_id !== '')
+					$time = $through;
+			return $time;
+		}
+
+		/**
+		 * Append a gateway-verified subscription access period. The caller must verify the provider and payment before calling this method.
+		 * @since 261206.0752
+		 */
+		public static function record_user_subscr_access_through($user_id, $gateway, $subscr_id, $access_through_time, $reference_id)
+		{
+			$user_id = (int)$user_id;
+			if(!$user_id || !is_string($gateway) || !$gateway || !is_string($subscr_id) || !$subscr_id
+			   || !is_int($access_through_time) || $access_through_time <= 0 || !is_string($reference_id) || $reference_id === '')
+				return FALSE;
+
+			//261206.0752 A user option is one serialized value. Serialize writers for the entire user, not just a subscription, so overlapping notifications cannot lose another entry.
+			$resource = 'subscr-access-through/'.$user_id;
+			$owner = c_ws_plugin__s2member_database::lock_acquire($resource, 30);
+			if(!is_string($owner))
+				return FALSE;
+			try
+			{
+				wp_cache_delete($user_id, 'user_meta');
+				if((string)get_user_option('s2member_subscr_gateway', $user_id) !== $gateway || (string)get_user_option('s2member_subscr_id', $user_id) !== $subscr_id)
+					return FALSE;
+				$data = get_user_option('s2member_subscr_access_through', $user_id);
+				if($data === FALSE || $data === '') $data = array();
+				if(!is_array($data) || (isset($data[$gateway]) && !is_array($data[$gateway]))
+				   || (isset($data[$gateway][$subscr_id]) && !is_array($data[$gateway][$subscr_id])))
+					return FALSE;
+				//261206.0752 Keep the first reference for the same covered timestamp; repeated and out-of-order deliveries are harmless.
+				if(isset($data[$gateway][$subscr_id][$access_through_time]))
+					return is_string($data[$gateway][$subscr_id][$access_through_time]) && $data[$gateway][$subscr_id][$access_through_time] !== '';
+				$data[$gateway][$subscr_id][$access_through_time] = $reference_id;
+				if(c_ws_plugin__s2member_database::lock_is_owned($resource, $owner) !== TRUE)
+					return FALSE;
+				return (bool)update_user_option($user_id, 's2member_subscr_access_through', $data);
+			}
+			finally
+			{
+				c_ws_plugin__s2member_database::lock_release($resource, $owner);
+			}
+		}
+
+		/**
+		 * Confirm a verified Stripe notification still refers to the member's current subscription.
+		 * @since 261206.0755
+		 */
+		public static function stripe_notification_access_through($user_id, $paypal)
+		{
+			if(empty($paypal['proxy_verified']) || $paypal['proxy_verified'] !== 'stripe' || empty($paypal['subscr_id']) || empty($paypal['subscr_cid'])
+			   || (string)get_user_option('s2member_subscr_cid', $user_id) !== (string)$paypal['subscr_cid'])
+				return 0;
+			return self::get_user_subscr_access_through($user_id, 'stripe', (string)$paypal['subscr_id']);
+		}
+
+		/**
 		 * Interpret Stripe's subscription billing dates without modifying the subscription or membership.
 		 * Supports legacy and item-level billing periods, for s2Member's single-plan subscriptions.
 		 *

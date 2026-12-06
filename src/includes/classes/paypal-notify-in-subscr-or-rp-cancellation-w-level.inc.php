@@ -121,10 +121,11 @@ if (!class_exists ("c_ws_plugin__s2member_paypal_notify_in_subscr_or_rp_cancella
 															{
 																$processing = $during = true; // Yes, we ARE processing this.
 
-																//260517 Use PayPal next billing time for verified PPCO proxy EOT.
+																//261206.0755 Use confirmed Stripe subscription coverage, not an estimate from the last payment date. Preserve PPCO and legacy fallbacks.
+																$subscr_access_through = c_ws_plugin__s2member_utils_users::stripe_notification_access_through($user_id, $paypal);
 																$auto_eot_time = ($proxy_user_id && $proxy_next_billing_time)
 																	? $proxy_next_billing_time
-																	: c_ws_plugin__s2member_utils_time::auto_eot_time ($user_id, $paypal["period1"], $paypal["period3"]);
+																	: c_ws_plugin__s2member_utils_time::auto_eot_time ($user_id, $paypal["period1"], $paypal["period3"], '', 0, 0, $subscr_access_through);
 
 																update_user_option ($user_id, "s2member_auto_eot_time", $auto_eot_time); // s2Member follows-up later.
 
