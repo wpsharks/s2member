@@ -2569,6 +2569,21 @@ if(!class_exists("c_ws_plugin__s2member_paypal_utilities"))
 					}
 
 				/**
+				 * Copy only known calendar offer metadata from an already authenticated purchase definition.
+				 * @since 261209.1734
+				 * @return array Descriptive fields, not payment or entitlement instructions.
+				 */
+				public static function calendar_checkout_metadata($source = array())
+				{
+					$result = array();
+					if(!is_array($source) || (empty($source['s2cal_rs']) && empty($source['s2cal_re']))) return $result;
+					foreach(array('rs', 'sa', 're', 'start', 'end', 'quote_date', 'timezone', 'ta', 'tp', 'tt', 'ra', 'rp', 'rt') as $key)
+						if(isset($source['s2cal_'.$key]) && is_scalar($source['s2cal_'.$key]))
+							$result['s2cal_'.$key] = (string)$source['s2cal_'.$key];
+					return $result;
+				}
+
+				/**
 				 * Creates a deterministic, signed purchase definition for rendered PayPal Checkout buttons.
 				 *
 				 * Runtime/user state is intentionally excluded so cached buttons remain reusable and URLs stay bounded.
@@ -2587,6 +2602,9 @@ if(!class_exists("c_ws_plugin__s2member_paypal_utilities"))
 						foreach(array('item_name', 'item_number', 'custom', 'amount', 'cc', 'ns', 'rr', 'rp', 'rt', 'rrt', 'rra', 'ta', 'tp', 'tt', 'return', 'cancel') as $key)
 							if(array_key_exists($key, $token))
 								$definition[$key] = is_scalar($token[$key]) ? (string)$token[$key] : '';
+
+						//261209.1734 Include calendar metadata in the signed compact purchase definition.
+						$definition = array_merge($definition, self::calendar_checkout_metadata($token));
 
 						//261123.0259 Membership buttons need runtime account/subscription context; SP and independent-Ccaps buttons do not.
 						$definition['member_ctx'] = array_key_exists('rp', $token) || array_key_exists('rt', $token) || array_key_exists('ta', $token) || array_key_exists('tp', $token);
@@ -2748,6 +2766,7 @@ if(!class_exists("c_ws_plugin__s2member_paypal_utilities"))
 							if(array_key_exists($key, $definition))
 								$token[$key] = (string)$definition[$key];
 
+						$token = array_merge($token, self::calendar_checkout_metadata($definition)); //261209.1734 Carry the verified definition into durable checkout state.
 						$token = array_merge(array(
 							'exp'         => time() + HOUR_IN_SECONDS,
 							'invoice'     => 's2mb-'.$id,
@@ -3488,6 +3507,7 @@ if(!class_exists("c_ws_plugin__s2member_paypal_utilities"))
 							'option_name1' => isset($token['on0']) ? (string)$token['on0'] : '', 'option_selection1' => isset($token['os0']) ? (string)$token['os0'] : '',
 							'option_name2' => isset($token['on1']) ? (string)$token['on1'] : '', 'option_selection2' => isset($token['os1']) ? (string)$token['os1'] : '',
 						);
+						$paypal = array_merge($paypal, self::calendar_checkout_metadata($token)); //261209.1734 Retain the purchased calendar offer in signup variables.
 						if(isset($token['tax']))
 							$paypal['tax'] = (string)$token['tax'];
 
@@ -3873,6 +3893,8 @@ if(!class_exists("c_ws_plugin__s2member_paypal_utilities"))
 						'option_name1' => (string)$stored_token['on0'], 'option_selection1' => (string)$stored_token['os0'],
 						'option_name2' => (string)$stored_token['on1'], 'option_selection2' => (string)$stored_token['os1'],
 					);
+
+					$paypal = array_merge($paypal, self::calendar_checkout_metadata($stored_token)); //261209.1734 Use the durable verified purchase, not browser-supplied metadata.
 
 					//261115.0413 Browser confirmation and verified webhook activation share this checked Framework button subscription.
 					// Keep the existing subscription completion marker, but avoid a second HTTP request to this same WordPress site.

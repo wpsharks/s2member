@@ -372,6 +372,7 @@ if (!class_exists ("c_ws_plugin__s2member_sc_paypal_button_in"))
 											$ppco_token['gateway_checkout_token'] = (string)$ppco_gateway_checkout_identity['token'];
 										}
 
+										$ppco_token = array_merge($ppco_token, c_ws_plugin__s2member_paypal_utilities::calendar_checkout_metadata($attr)); //261209.1734 Preserve the calendar offer in the signed definition.
 										$ppco_token = c_ws_plugin__s2member_paypal_utilities::paypal_checkout_button_definition_create($ppco_token); //261123.0259 Keep rendered URLs cache-safe and bounded; the full runtime token is materialized server-side only when checkout starts.
 
 										// output="anchor|url" support (no JS SDK; redirects through s2Member, then to PayPal approval URL).
@@ -610,6 +611,7 @@ if (!class_exists ("c_ws_plugin__s2member_sc_paypal_button_in"))
 											$ppco_token['gateway_checkout_token'] = (string)$ppco_gateway_checkout_identity['token'];
 										}
 
+										$ppco_token = array_merge($ppco_token, c_ws_plugin__s2member_paypal_utilities::calendar_checkout_metadata($attr)); //261209.1734 Preserve the calendar offer in the signed definition.
 										$ppco_token = c_ws_plugin__s2member_paypal_utilities::paypal_checkout_button_definition_create($ppco_token); //261123.0259 Keep rendered URLs cache-safe and bounded; the full runtime token is materialized server-side only when checkout starts.
 
 										// output="anchor|url" support (no JS SDK; redirects through s2Member, then to PayPal approval URL).
@@ -876,6 +878,7 @@ if (!class_exists ("c_ws_plugin__s2member_sc_paypal_button_in"))
 											$ppco_token['gateway_checkout_token'] = (string)$ppco_gateway_checkout_identity['token'];
 										}
 
+										$ppco_token = array_merge($ppco_token, c_ws_plugin__s2member_paypal_utilities::calendar_checkout_metadata($attr)); //261209.1734 Preserve the calendar offer in the signed definition.
 										$ppco_token = c_ws_plugin__s2member_paypal_utilities::paypal_checkout_button_definition_create($ppco_token); //261123.0259 Keep rendered URLs cache-safe and bounded; the full runtime token is materialized server-side only when checkout starts.
 
 										// output="anchor|url" support (no JS SDK; redirects through s2Member, then to PayPal approval URL).
