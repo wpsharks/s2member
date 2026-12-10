@@ -3518,9 +3518,10 @@ if(!class_exists("c_ws_plugin__s2member_paypal_utilities"))
 						if(array_key_exists('s2member_paypal_proxy_return_url', $token))
 							$notify_extra['s2member_paypal_proxy_return_url'] = (string)$token['s2member_paypal_proxy_return_url'];
 
-						//261115.0113 Only Framework button captures use the local Notify processor; Pro and other callers keep their HTTP path.
-						// The existing done marker and outer Checkout lock still govern duplicate fulfillment.
-						$in_process = ($proxy_use === 'paypal_checkout' && strpos($invoice, 's2mb-') === 0 && apply_filters('ws_plugin__s2member_paypal_checkout_internal_notify', TRUE, $invoice, $pu_cap_id));
+						//261210.0145 Verified coordinator captures include membership and Specific Post/Page Pro-Forms; retain the transport opt-out and existing fulfillment locks.
+						$in_process = ((($proxy_use === 'paypal_checkout' && strpos($invoice, 's2mb-') === 0)
+						                || ($proxy_use === 'pro-emails' && (strpos($invoice, 's2mpf-') === 0 || strpos($invoice, 's2msp-') === 0)))
+						               && apply_filters('ws_plugin__s2member_paypal_checkout_internal_notify', TRUE, $invoice, $pu_cap_id));
 						$notify_result = self::paypal_checkout_notify_once($paypal, 's2m_ppco_capture_done_'.md5($pu_cap_id), $proxy_use, $notify_extra, $in_process);
 						if(empty($notify_result['ok']))
 							return array('ok' => FALSE, 'error' => !empty($notify_result['error']) ? (string)$notify_result['error'] : 'notify_proxy_failed');
@@ -3559,7 +3560,7 @@ if(!class_exists("c_ws_plugin__s2member_paypal_utilities"))
 				 * @param string $done_option Local fulfillment done-marker option name.
 				 * @param string $proxy_use   Optional proxy-use routing value.
 				 * @param array  $extra       Optional additional server-side Notify variables.
-				 * @param bool   $in_process  Dispatch one trusted Framework capture without a same-site HTTP request.
+				 * @param bool   $in_process  Dispatch a verified Checkout notification without a same-site HTTP request.
 				 *
 				 * @return array Result with ok/processed/duplicate/error and response details.
 				 */
@@ -3623,9 +3624,9 @@ if(!class_exists("c_ws_plugin__s2member_paypal_utilities"))
 								$extra     = !empty($notify_context['extra']) && is_array($notify_context['extra']) ? $notify_context['extra'] : array();
 
 								//261115.0118 Preserve a valid legacy proxy credential whenever the caller uses the existing HTTP transport.
-								//261115.0450 Only the two PayPal Checkout-owned proxy routes can enter the isolated local Notify core.
-								// Pro, other gateways, and arbitrary custom proxy-use values retain the existing signed HTTP transport.
-								$use_internal_notify = ($in_process && in_array($proxy_use, array('paypal_checkout', 'paypal_checkout_webhook'), TRUE));
+								//261210.0145 Pro account preparation can replace the Checkout route with email and initial-payment flags; preserve those exact trusted routes locally.
+								//261210.0145 Unknown custom routes and callers opting out of local dispatch retain the existing HTTP transport.
+								$use_internal_notify = ($in_process && in_array($proxy_use, array('paypal_checkout', 'paypal_checkout_webhook', 'pro-emails', 'pro-emails,subscr-signup-as-subscr-payment'), TRUE));
 								$notify_url = home_url('/?s2member_paypal_notify=1');
 								$notify_post = array_merge($paypal, $extra, array(
 									's2member_paypal_proxy'              => 'paypal',
@@ -3691,6 +3692,10 @@ if(!class_exists("c_ws_plugin__s2member_paypal_utilities"))
 						$prior_email_config = c_ws_plugin__s2member_email_configs::email_config_status();
 						$prior_user_id = get_current_user_id();
 						$prior_internal_dispatch = self::$paypal_proxy_internal_dispatch; //261117.0357 Nested calls must restore the outer trusted context.
+						//261210.0145 Registration and Notify hooks can nest a local delivery inside a signed Notify; preserve the outer replay claim and parser outcome.
+						$prior_v2_claim = self::$paypal_proxy_v2_active_claim;
+						$prior_v2_rejection = self::$paypal_proxy_v2_rejection_status;
+						$prior_v2_completed_replay = self::$paypal_proxy_v2_completed_replay;
 
 						try
 							{
@@ -3734,6 +3739,10 @@ if(!class_exists("c_ws_plugin__s2member_paypal_utilities"))
 						finally
 							{
 								self::$paypal_proxy_internal_dispatch = $prior_internal_dispatch; //261117.0357 Never leave a trusted bypass active after an exception.
+								//261210.0145 The inner parser must not consume or erase the surrounding signed delivery's state.
+								self::$paypal_proxy_v2_active_claim = $prior_v2_claim;
+								self::$paypal_proxy_v2_rejection_status = $prior_v2_rejection;
+								self::$paypal_proxy_v2_completed_replay = $prior_v2_completed_replay;
 								$_GET = $prior_get;
 								$_POST = $prior_post;
 								$_REQUEST = $prior_request;

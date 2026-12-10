@@ -379,8 +379,8 @@ if(!class_exists('c_ws_plugin__s2member_paypal_checkout_in'))
 						$notify_extra['s2member_paypal_proxy_return_url'] = (string)$token['s2member_paypal_proxy_return_url'];
 
 					$notify_done_option = 's2m_ppco_capture_done_'.md5($pu_cap_id);
-					//261115.0450 Only a verified Framework Checkout capture may skip its same-site HTTP bridge; Pro email/coupon routing stays on HTTP.
-					$in_process = ($proxy_use === 'paypal_checkout' && empty($token['pro_form']) && apply_filters('ws_plugin__s2member_paypal_checkout_internal_notify', TRUE, (string)$token['invoice'], $pu_cap_id));
+					//261210.0145 Verified Framework and Pro captures share local Notify; the original transport opt-out and exact routing allowlist remain in effect.
+					$in_process = (in_array($proxy_use, array('paypal_checkout', 'pro-emails'), TRUE) && apply_filters('ws_plugin__s2member_paypal_checkout_internal_notify', TRUE, (string)$token['invoice'], $pu_cap_id));
 					$notify_result = c_ws_plugin__s2member_paypal_utilities::paypal_checkout_notify_once($paypal, $notify_done_option, $proxy_use, $notify_extra, $in_process);
 
 					if(empty($notify_result['ok']))
@@ -549,8 +549,8 @@ if(!class_exists('c_ws_plugin__s2member_paypal_checkout_in'))
 					$option_ppco_subscr = 's2m_ppco_subscr_done_'.md5($subscription_id);
 
 					//260818.0603 Share the success-only Notify lock/done marker with browser confirmation and webhook activation fallback.
-					//261115.0450 Legacy Framework subscription return can use the same isolated PHP transport after provider verification.
-					$in_process = (empty($token['pro_form']) && apply_filters('ws_plugin__s2member_paypal_checkout_internal_notify', TRUE, (string)$token['invoice'], $subscription_id));
+					//261210.0145 Verified subscription returns may dispatch locally after Pro account preparation rewrites the routing flags.
+					$in_process = apply_filters('ws_plugin__s2member_paypal_checkout_internal_notify', TRUE, (string)$token['invoice'], $subscription_id);
 					$notify_result = c_ws_plugin__s2member_paypal_utilities::paypal_checkout_notify_once($paypal, $option_ppco_subscr, 'paypal_checkout', array(), $in_process);
 
 					if(empty($notify_result['ok']))
@@ -900,8 +900,8 @@ if(!class_exists('c_ws_plugin__s2member_paypal_checkout_in'))
 				$option_ppco_subscr = 's2m_ppco_subscr_done_'.md5($subscription_id);
 
 				//260818.0603 Mark the Subscription done only after Notify succeeds, using the same lock as webhook activation fallback.
-				//261115.0450 AJAX confirmation follows the verified Framework subscription return transport and preserves its dedupe marker.
-				$in_process = (empty($token['pro_form']) && apply_filters('ws_plugin__s2member_paypal_checkout_internal_notify', TRUE, (string)$token['invoice'], $subscription_id));
+				//261210.0145 AJAX subscription confirmation shares the verified local transport and the existing browser/webhook dedupe marker.
+				$in_process = apply_filters('ws_plugin__s2member_paypal_checkout_internal_notify', TRUE, (string)$token['invoice'], $subscription_id);
 				$notify_result = c_ws_plugin__s2member_paypal_utilities::paypal_checkout_notify_once($paypal, $option_ppco_subscr, 'paypal_checkout', array(), $in_process);
 				$notify_code = !empty($notify_result['code']) ? (int)$notify_result['code'] : 0;
 				$notify_msg  = !empty($notify_result['message']) ? (string)$notify_result['message'] : '';
@@ -1445,8 +1445,8 @@ if(!class_exists('c_ws_plugin__s2member_paypal_checkout_in'))
 					$notify_extra['s2member_paypal_proxy_return_url'] = (string)$token['s2member_paypal_proxy_return_url'];
 
 				$notify_done_option = 's2m_ppco_capture_done_'.md5($pu_cap_id);
-				//261115.0450 AJAX capture shares the redirect transport contract and leaves Pro proxy routing unchanged.
-				$in_process = ($proxy_use === 'paypal_checkout' && empty($token['pro_form']) && apply_filters('ws_plugin__s2member_paypal_checkout_internal_notify', TRUE, (string)$token['invoice'], $pu_cap_id));
+				//261210.0145 AJAX capture uses the same verified local Notify transport as the redirect path, including Pro email/coupon routing.
+				$in_process = (in_array($proxy_use, array('paypal_checkout', 'pro-emails'), TRUE) && apply_filters('ws_plugin__s2member_paypal_checkout_internal_notify', TRUE, (string)$token['invoice'], $pu_cap_id));
 				$notify_result = c_ws_plugin__s2member_paypal_utilities::paypal_checkout_notify_once($paypal, $notify_done_option, $proxy_use, $notify_extra, $in_process);
 
 				if(empty($notify_result['ok']))

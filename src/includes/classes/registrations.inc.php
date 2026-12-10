@@ -214,14 +214,16 @@ if(!class_exists('c_ws_plugin__s2member_registrations'))
 
 			$proxy = array('s2member_paypal_proxy' => stripslashes($gateway),
 			               's2member_paypal_proxy_verification' => '');
-			$local_eot = FALSE;
+			$local_dispatch = FALSE;
 			try
 			{
-				$local_eot = $kind === 'eot' && apply_filters('ws_plugin__s2member_registration_eot_local_dispatch', TRUE, $ipn, (int)$user_id) === TRUE;
-				//261116.0147 Local EOT dispatch exposes handler acceptance; a remote HTTP 200 alone cannot prove it.
-				//261117.0534 Preserve legacy HTTP payment delivery; avoid creating a proxy credential for trusted local EOT handling.
+				//261210.0145 Both verified cached notification types can use local dispatch after the member binding and payment receipt checks above.
+				//261210.0145 Keep the existing EOT compatibility filter and provide a separate payment opt-out; never retry uncertain local delivery over HTTP.
+				$local_dispatch = $kind === 'eot'
+					? apply_filters('ws_plugin__s2member_registration_eot_local_dispatch', TRUE, $ipn, (int)$user_id) === TRUE
+					: apply_filters('ws_plugin__s2member_registration_payment_local_dispatch', TRUE, $ipn, (int)$user_id) === TRUE;
 				$notify_post = array_merge(stripslashes_deep($ipn), $proxy);
-				$response = $local_eot
+				$response = $local_dispatch
 					? c_ws_plugin__s2member_paypal_utilities::paypal_checkout_notify_inprocess($notify_post, TRUE)
 					: c_ws_plugin__s2member_utils_urls::remote(home_url('/?s2member_paypal_notify=1'),
 						array_merge($notify_post, array('s2member_paypal_proxy_verification' => c_ws_plugin__s2member_paypal_utilities::paypal_proxy_key_gen())), array('timeout' => 20), TRUE);
@@ -237,7 +239,7 @@ if(!class_exists('c_ws_plugin__s2member_registrations'))
 			$code = is_array($response) && isset($response['code']) ? (int)$response['code'] : 0;
 			if($code !== 200
 			   || ($kind === 'payment' && !c_ws_plugin__s2member_paypal_utilities::dedupe_done_time_get($done_option, DAY_IN_SECONDS))
-			   || ($kind === 'eot' && (!$local_eot || !isset($response['paypal']['s2member_eot_delivery_status'])
+			   || ($kind === 'eot' && (!$local_dispatch || !isset($response['paypal']['s2member_eot_delivery_status'])
 			                          || $response['paypal']['s2member_eot_delivery_status'] !== 'accepted')))
 			{
 				//261116.0012 Leave ambiguous deliveries untouched; never automatically replay possible partial side effects.
