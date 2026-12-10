@@ -3944,6 +3944,9 @@ if(!class_exists("c_ws_plugin__s2member_paypal_utilities"))
 						if(!is_array($token))
 							return array();
 
+						//261210.0056 TODO: For calendar rs offers, schedule regular billing from the resolved start_time instead of a duration-based trial cycle.
+						// Preserve initial charges, free trials, installment counts, plan identity, retry timestamps and verified browser/webhook fulfillment; test setup-fee collection and failure before changing the current plan.
+
 						$invoice = (string)$token['invoice'];
 						$gateway_checkout_id = !empty($token['gateway_checkout_id']) && c_ws_plugin__s2member_gateway_checkouts::valid_id((string)$token['gateway_checkout_id']) ? (string)$token['gateway_checkout_id'] : '';
 						$gateway_checkout_lock = '';
