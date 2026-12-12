@@ -419,6 +419,173 @@ if(!class_exists('c_ws_plugin__s2member_utils_users'))
 		}
 
 		/**
+		 * Latest confirmed access-through time of the member's currently associated subscription, before grace time.
+		 * @since 261206.0752
+		 */
+		public static function get_user_subscr_access_through($user_id, $gateway, $subscr_id)
+		{
+			if(!$user_id || !$gateway || !$subscr_id || (string)get_user_option('s2member_subscr_gateway', $user_id) !== (string)$gateway
+			   || (string)get_user_option('s2member_subscr_id', $user_id) !== (string)$subscr_id)
+				return 0;
+			$data = get_user_option('s2member_subscr_access_through', $user_id);
+			if(!is_array($data) || empty($data[$gateway][$subscr_id]) || !is_array($data[$gateway][$subscr_id]))
+				return 0;
+
+			$time = 0;
+			foreach($data[$gateway][$subscr_id] as $through => $reference_id)
+				if(is_int($through) && $through > $time && is_string($reference_id) && $reference_id !== '')
+					$time = $through;
+			return $time;
+		}
+
+		/**
+		 * Append a gateway-verified subscription access period. The caller must verify the provider and payment before calling this method.
+		 * @since 261206.0752
+		 */
+		public static function record_user_subscr_access_through($user_id, $gateway, $subscr_id, $access_through_time, $reference_id)
+		{
+			$user_id = (int)$user_id;
+			if(!$user_id || !is_string($gateway) || !$gateway || !is_string($subscr_id) || !$subscr_id
+			   || !is_int($access_through_time) || $access_through_time <= 0 || !is_string($reference_id) || $reference_id === '')
+				return FALSE;
+
+			//261206.0752 A user option is one serialized value. Serialize writers for the entire user, not just a subscription, so overlapping notifications cannot lose another entry.
+			$resource = 'subscr-access-through/'.$user_id;
+			$owner = c_ws_plugin__s2member_database::lock_acquire($resource, 30);
+			if(!is_string($owner))
+				return FALSE;
+			try
+			{
+				wp_cache_delete($user_id, 'user_meta');
+				if((string)get_user_option('s2member_subscr_gateway', $user_id) !== $gateway || (string)get_user_option('s2member_subscr_id', $user_id) !== $subscr_id)
+					return FALSE;
+				$data = get_user_option('s2member_subscr_access_through', $user_id);
+				if($data === FALSE || $data === '') $data = array();
+				if(!is_array($data) || (isset($data[$gateway]) && !is_array($data[$gateway]))
+				   || (isset($data[$gateway][$subscr_id]) && !is_array($data[$gateway][$subscr_id])))
+					return FALSE;
+				//261206.0752 Keep the first reference for the same covered timestamp; repeated and out-of-order deliveries are harmless.
+				if(isset($data[$gateway][$subscr_id][$access_through_time]))
+					return is_string($data[$gateway][$subscr_id][$access_through_time]) && $data[$gateway][$subscr_id][$access_through_time] !== '';
+				$data[$gateway][$subscr_id][$access_through_time] = $reference_id;
+				if(c_ws_plugin__s2member_database::lock_is_owned($resource, $owner) !== TRUE)
+					return FALSE;
+				return (bool)update_user_option($user_id, 's2member_subscr_access_through', $data);
+			}
+			finally
+			{
+				c_ws_plugin__s2member_database::lock_release($resource, $owner);
+			}
+		}
+
+		/**
+		 * Confirm a verified Stripe notification still refers to the member's current subscription.
+		 * @since 261206.0755
+		 */
+		public static function stripe_notification_access_through($user_id, $paypal)
+		{
+			if(empty($paypal['proxy_verified']) || $paypal['proxy_verified'] !== 'stripe' || empty($paypal['subscr_id']) || empty($paypal['subscr_cid'])
+			   || (string)get_user_option('s2member_subscr_cid', $user_id) !== (string)$paypal['subscr_cid'])
+				return 0;
+			return self::get_user_subscr_access_through($user_id, 'stripe', (string)$paypal['subscr_id']);
+		}
+
+		/**
+		 * Return the provisional finite-collection EOT only for a verified notification of this exact subscription.
+		 * @since 261206.1240
+		 */
+		public static function stripe_notification_finite_eot($user_id, $paypal)
+		{
+			if(empty($paypal['proxy_verified']) || $paypal['proxy_verified'] !== 'stripe' || empty($paypal['subscr_id']) || empty($paypal['subscr_cid'])
+			   || (string)get_user_option('s2member_subscr_gateway', $user_id) !== 'stripe'
+			   || (string)get_user_option('s2member_subscr_id', $user_id) !== (string)$paypal['subscr_id']
+			   || (string)get_user_option('s2member_subscr_cid', $user_id) !== (string)$paypal['subscr_cid']) return 0;
+			$time = (int)get_user_option('s2member_auto_eot_time', $user_id);
+			$details = get_user_option('s2member_auto_eot_details', $user_id);
+			//261206.1240 A manual EOT (including a changed timestamp) must retain the existing precedence over gateway notifications.
+			return $time > 0 && is_array($details) && isset($details['time'], $details['source'], $details['subscr_id'])
+			       && (int)$details['time'] === $time && $details['source'] === 'stripe_finite_collection'
+			       && $details['subscr_id'] === (string)$paypal['subscr_id'] ? $time : 0;
+		}
+
+		/**
+		 * Interpret Stripe's subscription billing dates without modifying the subscription or membership.
+		 * Supports legacy and item-level billing periods, for s2Member's single-plan subscriptions.
+		 *
+		 * @since 261205
+		 * @param object $subscription Stripe subscription.
+		 * @param int $now Current timestamp.
+		 * @param int $grace_time Configured EOT grace period in seconds.
+		 * @param string $favor fixed or next.
+		 * @return array EOT/next-payment information.
+		 */
+		public static function stripe_subscription_eot($subscription, $now, $grace_time, $favor = 'fixed', $subscr_access_through = 0)
+		{
+			$unknown = array('type' => '', 'time' => 0, 'tense' => '', 'debug' => 'Unable to determine the Stripe subscription billing date.');
+			$result = function($type, $time, $debug) use($now) {
+				return array('type' => $type, 'time' => $time, 'tense' => $time <= $now ? 'past' : 'future', 'debug' => $debug);
+			};
+			if(!is_object($subscription) || empty($subscription->id)) return $unknown;
+			//261206.0920 An ended subscription can retain prepaid access after Stripe stopped billing. A live subscription's coverage is not a fixed EOT or its next billing date.
+			if($subscr_access_through > 0 && (!empty($subscription->ended_at) || (isset($subscription->status) && $subscription->status === 'canceled')))
+				return $result('fixed', (int)$subscr_access_through + $grace_time, 'Confirmed Stripe subscription access-through + grace time.');
+			if(!empty($subscription->ended_at))
+				return $result('fixed', (int)$subscription->ended_at + $grace_time, 'The Stripe API says this subscription ended on this date + grace time.');
+
+			//261205.0637 Basil removed top-level billing periods. Prefer the actual single item's dates; never guess across multiple items or a partial list.
+			$item = NULL;
+			if(isset($subscription->items))
+			{
+				if(!isset($subscription->items->data) || count($subscription->items->data) !== 1 || !empty($subscription->items->has_more)) return $unknown;
+				$item = $subscription->items->data[0];
+			}
+			$end = !empty($item->current_period_end) ? (int)$item->current_period_end : (!empty($subscription->current_period_end) ? (int)$subscription->current_period_end : 0);
+			if($end <= 0) return $unknown;
+			$status = isset($subscription->status) ? (string)$subscription->status : '';
+			if(in_array($status, array('canceled', 'unpaid'), TRUE) || !empty($subscription->cancel_at_period_end))
+				return $result('fixed', (!empty($subscription->cancel_at) ? (int)$subscription->cancel_at : $end) + $grace_time, 'The Stripe API says this subscription is ending on this date + grace time.');
+			if(!in_array($status, array('active', 'trialing', 'past_due'), TRUE)) return $unknown;
+			$next = $end + 1; // Preserve the historical next-payment convention.
+			$plan = !empty($item->plan) ? $item->plan : (!empty($subscription->plan) ? $subscription->plan : NULL);
+			$price = !empty($item->price) ? $item->price : NULL;
+			$metadata = isset($plan->metadata->recurring, $plan->metadata->recurring_times) ? $plan->metadata : (isset($price->metadata) ? $price->metadata : NULL);
+			$final = !empty($subscription->cancel_at) ? (int)$subscription->cancel_at : 0;
+			if(isset($metadata->recurring, $metadata->recurring_times))
+			{
+				$recurring = filter_var($metadata->recurring, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+				if($recurring === NULL || !is_numeric($metadata->recurring_times)) return $unknown;
+				$cycles = !$recurring ? 1 : (int)$metadata->recurring_times;
+				if($cycles > 0 && !$final)
+				{
+					//261205.0637 Actual trial end/anchor takes precedence over the plan's default trial duration.
+					$start = !empty($subscription->trial_end) ? (int)$subscription->trial_end : (!empty($subscription->billing_cycle_anchor) ? (int)$subscription->billing_cycle_anchor : 0);
+					if(!$start)
+					{
+						$start = !empty($subscription->start_date) ? (int)$subscription->start_date : (!empty($subscription->start) ? (int)$subscription->start : 0);
+						if($start && !empty($plan->trial_period_days)) $start += (int)$plan->trial_period_days * 86400;
+					}
+					$interval = !empty($price->recurring->interval) ? $price->recurring->interval : (isset($plan->interval) ? $plan->interval : '');
+					$count = !empty($price->recurring->interval_count) ? (int)$price->recurring->interval_count : (isset($plan->interval_count) ? (int)$plan->interval_count : 0);
+					if($start <= 0 || $count <= 0 || !in_array($interval, array('day', 'week', 'month', 'year'), TRUE)) return $unknown;
+					$periods = $count * $cycles;
+					if($interval === 'day' || $interval === 'week') $final = $start + $periods * ($interval === 'day' ? 86400 : 604800);
+					else
+					{
+						$date = new DateTimeImmutable('@'.$start);
+						$month = $date->setDate((int)$date->format('Y'), (int)$date->format('n'), 1)->add(new DateInterval('P'.$periods.($interval === 'month' ? 'M' : 'Y')));
+						$final = $month->setDate((int)$month->format('Y'), (int)$month->format('n'), min((int)$date->format('j'), (int)$month->format('t')))->getTimestamp();
+					}
+					// A provider period extending past the predicted final period indicates an altered schedule; do not invent a fixed EOT.
+					if($final < $end) return $unknown;
+				}
+			}
+			if($final && ($favor !== 'next' || $next >= $final))
+				return $result('fixed', $final + $grace_time, 'Estimated final Stripe billing period end + grace time.');
+			if($next > $now) return $result('next', $next, 'The Stripe API says this is the next payment time.');
+			return $unknown;
+		}
+
+		/**
 		 * Auto EOT time, else NPR (next payment time).
 		 *
 		 * @package s2Member\Utilities
@@ -488,9 +655,7 @@ if(!class_exists('c_ws_plugin__s2member_utils_users'))
 				? 0
 				: c_ws_plugin__s2member_utils_time::auto_eot_time($user->ID, $ipn_signup_vars['period1'], $ipn_signup_vars['period3']);
 
-			//260828.0710 !!! TO-DO: Track a gateway-independent `s2member_access_through_time`, meaning the end of the latest confirmed entitlement period, before EOT grace.
-			// 1. On signup/received payment, save the provider's then-current next billing/period-end time as access-through. Failed payments never advance it. 2. Cancellation/EOT should use this value when available, even if already past.
-			// 3. For older users without it, estimate conservatively from provider billing schedule + signup vars/last successful payment when reliable; otherwise keep the existing estimated EOT fallback.
+			//261206.0920 Stripe now records confirmed invoice coverage in s2member_subscr_access_through; other gateways retain their existing date lookups until integrated.
 			if($check_gateway) switch($subscr_gateway) // A bit different for each payment gateway.
 			{
 				case 'paypal': // PayPal (legacy Pro NVP/Payflow + PayPal Checkout REST).
@@ -672,116 +837,8 @@ if(!class_exists('c_ws_plugin__s2member_utils_users'))
 					if(!is_object($stripe_subscription = c_ws_plugin__s2member_pro_stripe_utilities::get_customer_subscription($subscr_cid, $subscr_id)) || empty($stripe_subscription->id))
 						return array_merge($empty_response, array('debug' => 'No fixed EOT, and the Stripe API says there is no subscription for this user.'));
 
-					if((int)$stripe_subscription->ended_at > 0) // Done?
-					{
-						$time = $stripe_subscription->ended_at + $grace_time;
-						return array('type' => 'fixed', 'time' => $time, 'tense' => $time <= $now ? 'past' : 'future',
-							'debug' => 'The Stripe API says this subscription reached an expiration on this date + grace time.');
-					}
-					if(in_array($stripe_subscription->status, array('canceled', 'unpaid'), TRUE) || $stripe_subscription->cancel_at_period_end)
-					{
-						$time = $stripe_subscription->current_period_end + $grace_time;
-						return array('type' => 'fixed', 'time' => $time, 'tense' => $time <= $now ? 'past' : 'future',
-							'debug' => 'The Stripe API says this subscription was cancelled, and thus, should EOT on this date + grace time.');
-					}
-					if(isset($stripe_subscription->plan->metadata->recurring, $stripe_subscription->plan->metadata->recurring_times)
-						&& !$stripe_subscription->plan->metadata->recurring) // Non-recurring subscription?
-					{
-						$time = (int)$stripe_subscription->start;
-						$time += $stripe_subscription->plan->trial_period_days * DAY_IN_SECONDS;
-
-						switch($stripe_subscription->plan->interval)
-						{
-							case 'day': // Every X days in this case.
-								$time += (DAY_IN_SECONDS * $stripe_subscription->plan->interval_count) * 1;
-								break; // Break switch now.
-
-							case 'week': // Every X weeks in this case.
-								$time += (WEEK_IN_SECONDS * $stripe_subscription->plan->interval_count) * 1;
-								break; // Break switch now.
-
-							case 'month': // Every X months in this case.
-								$time += ((WEEK_IN_SECONDS * 4) * $stripe_subscription->plan->interval_count) * 1;
-								break; // Break switch now.
-
-							case 'year': // Every X years in this case.
-								$time += (YEAR_IN_SECONDS * $stripe_subscription->plan->interval_count) * 1;
-								break; // Break switch now.
-						}
-						if($favor === 'next' && $stripe_subscription->current_period_end + 1 < $time)
-						{
-							if($stripe_subscription->current_period_end + 1 > $now)
-							{
-								$time = $stripe_subscription->current_period_end + 1;
-								return array('type' => 'next', 'time' => $time, 'tense' => $time <= $now ? 'past' : 'future',
-									'debug' => 'The Stripe API says this is the next payment time.');
-							}
-							return array_merge($empty_response, array('debug' => 'Stripe says no more payments needed from this user.'));
-						}
-						$time += $grace_time; // Now add grace to the final EOT time.
-						return array('type' => 'fixed', 'time' => $time, 'tense' => $time <= $now ? 'past' : 'future',
-							'debug' => 'The Stripe API says this subscription will be completely over on this date + grace time.');
-					}
-					if(isset($stripe_subscription->plan->metadata->recurring, $stripe_subscription->plan->metadata->recurring_times)
-						&& $stripe_subscription->plan->metadata->recurring && $stripe_subscription->plan->metadata->recurring_times <= 0)
-					{
-						if($stripe_subscription->current_period_end + 1 > $now)
-						{
-							$time = $stripe_subscription->current_period_end + 1;
-							return array('type' => 'next', 'time' => $time, 'tense' => $time <= $now ? 'past' : 'future',
-								'debug' => 'The Stripe API says this is the next payment time.');
-						}
-						return array_merge($empty_response, array('debug' => 'Stripe says no more payments needed from this user.'));
-					}
-					if(isset($stripe_subscription->plan->metadata->recurring, $stripe_subscription->plan->metadata->recurring_times)
-						&& $stripe_subscription->plan->metadata->recurring && $stripe_subscription->plan->metadata->recurring_times > 0)
-					{
-						$time = (int)$stripe_subscription->start;
-						$time += $stripe_subscription->plan->trial_period_days * DAY_IN_SECONDS;
-
-						switch($stripe_subscription->plan->interval)
-						{
-							case 'day': // Every X days in this case.
-								$time += (DAY_IN_SECONDS * $stripe_subscription->plan->interval_count)
-									* $stripe_subscription->plan->metadata->recurring_times;
-								break; // Break switch now.
-
-							case 'week': // Every X weeks in this case.
-								$time += (WEEK_IN_SECONDS * $stripe_subscription->plan->interval_count)
-									* $stripe_subscription->plan->metadata->recurring_times;
-								break; // Break switch now.
-
-							case 'month': // Every X months in this case.
-								$time += ((WEEK_IN_SECONDS * 4) * $stripe_subscription->plan->interval_count)
-									* $stripe_subscription->plan->metadata->recurring_times;
-								break; // Break switch now.
-
-							case 'year': // Every X years in this case.
-								$time += (YEAR_IN_SECONDS * $stripe_subscription->plan->interval_count)
-									* $stripe_subscription->plan->metadata->recurring_times;
-								break; // Break switch now.
-						}
-						if($favor === 'next' && $stripe_subscription->current_period_end + 1 < $time)
-						{
-							if($stripe_subscription->current_period_end + 1 > $now)
-							{
-								$time = $stripe_subscription->current_period_end + 1;
-								return array('type' => 'next', 'time' => $time, 'tense' => $time <= $now ? 'past' : 'future',
-									'debug' => 'The Stripe API says this is the next payment time.');
-							}
-							return array_merge($empty_response, array('debug' => 'Stripe says no more payments needed from this user.'));
-						}
-						$time += $grace_time; // Now add grace to the final EOT time.
-						return array('type' => 'fixed', 'time' => $time, 'tense' => $time <= $now ? 'past' : 'future',
-							'debug' => 'The Stripe API says this subscription will be completely over on this date + grace time.');
-					}
-					if($stripe_subscription->current_period_end + 1 > $now)
-					{
-						$time = $stripe_subscription->current_period_end + 1;
-						return array('type' => 'next', 'time' => $time, 'tense' => $time <= $now ? 'past' : 'future',
-							'debug' => 'The Stripe API says this is the next payment time.');
-					}
-					return array_merge($empty_response, array('debug' => 'No fixed EOT, and Stripe says there are no more payments needed from this user.'));
+					//261206.0920 Use coverage only after the provider lookup verified the current subscription and customer; saved/manual EOTs still take precedence above.
+					return self::stripe_subscription_eot($stripe_subscription, $now, $grace_time, $favor, self::get_user_subscr_access_through($user->ID, 'stripe', $subscr_id));
 
 					break; // Break switch.
 

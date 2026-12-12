@@ -160,15 +160,20 @@ if(!class_exists('c_ws_plugin__s2member_utils_time'))
 		 *   Always considered; even when ``$user_id`` is not passed in.
 		 *   But only when ``$GLOBALS['WS_PLUGIN__']['s2member']['o']['eot_time_ext_behavior'] === 'extend'``.
 		 *
+		 * @param int        $subscr_access_through Optional. Verified subscription coverage end, before grace time.
+		 *
 		 * @return int Unix timestamp indicating the EOT Time calculated by this routine.
 		 */
-		public static function auto_eot_time($user_id = 0, $period1 = '', $period3 = '', $eotper = '', $lpt = 0, $ext = 0)
+		public static function auto_eot_time($user_id = 0, $period1 = '', $period3 = '', $eotper = '', $lpt = 0, $ext = 0, $subscr_access_through = 0)
 		{
 			$eot_grace_time = (int)$GLOBALS['WS_PLUGIN__']['s2member']['o']['eot_grace_time'];
 			$eot_grace_time = (int)apply_filters('ws_plugin__s2member_eot_grace_time', $eot_grace_time);
 			$p1_time = $p3_time = $eot_time = $auto_eot_time = 0; // Intialize.
 
-			if($user_id && ($user = new WP_User ($user_id)) && $user->ID)
+			//261206.0755 Callers with confirmed subscription coverage supply the actual end, without estimating elapsed months or years. Existing callers retain their historical calculations.
+			if($user_id && (int)$subscr_access_through > 0)
+				$auto_eot_time = (int)$subscr_access_through + $eot_grace_time;
+			else if($user_id && ($user = new WP_User ($user_id)) && $user->ID)
 			{
 				$registration_time         = strtotime($user->user_registered);
 				$last_payment_time         = get_user_option('s2member_last_payment_time', $user_id);

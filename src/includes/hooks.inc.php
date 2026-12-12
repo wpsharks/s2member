@@ -108,6 +108,7 @@ add_action('admin_footer', 'c_ws_plugin__s2member_utils_assets::asset_http_healt
 add_action('wp_footer', 'c_ws_plugin__s2member_utils_assets::asset_http_health_probe', 900);
 add_action('wp_footer', 'c_ws_plugin__s2member_utils_assets::page_asset_runtime_monitor', 1000);
 
+//261125.1845 TO-DO Extend brute-force protection to WordPress Application Password authentication. Count genuine failures only once across authentication paths, enforce the configured threshold before successful API authentication completes, preserve existing authentication errors, and verify REST, XML-RPC, conventional login, disabled-feature behavior, and concurrent attempts.
 add_action('wp_login_failed', 'c_ws_plugin__s2member_brute_force::track_failed_logins');
 add_filter('authenticate', 'c_ws_plugin__s2member_brute_force::stop_brute_force_logins', 100);
 

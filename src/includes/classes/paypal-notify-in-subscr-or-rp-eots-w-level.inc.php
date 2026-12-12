@@ -124,7 +124,20 @@ if(!class_exists('c_ws_plugin__s2member_paypal_notify_in_subscr_or_rp_eots_w_lev
 						$user_reg_ip = get_user_option('s2member_registration_ip', $user_id); // Needed below.
 						$user_reg_ip = $paypal['ip'] = ($user_reg_ip) ? $user_reg_ip : $paypal['ip'];
 
-						if((!$is_refund_or_reversal && !$is_delayed_eot && !get_user_option('s2member_auto_eot_time', $user_id))
+						//261206.0755 A deleted Stripe subscription can still have prepaid/free-trial coverage. Only verified subscription EOTs may use this delay; refunds/reversals keep their existing immediate-EOT rules.
+						$stripe_covered_eot = 0;
+						if(!$is_refund_or_reversal && $paypal['txn_type'] === 'subscr_eot'
+						   && ($subscr_access_through = c_ws_plugin__s2member_utils_users::stripe_notification_access_through($user_id, $paypal)))
+						{
+							$stripe_covered_eot = c_ws_plugin__s2member_utils_time::auto_eot_time($user_id, '', '', '', 0, 0, $subscr_access_through);
+							if($stripe_covered_eot > time()) $is_delayed_eot = TRUE;
+						}
+
+						//261206.1240 A gateway's actual terminal event can shorten our provisional finite collection cutoff, but never override a manual EOT or extend the agreed term.
+						$stripe_finite_eot = (!$is_refund_or_reversal && $paypal['txn_type'] === 'subscr_eot') ? c_ws_plugin__s2member_utils_users::stripe_notification_finite_eot($user_id, $paypal) : 0;
+						$replace_finite_eot = $stripe_finite_eot && (!$stripe_covered_eot || $stripe_covered_eot < $stripe_finite_eot);
+
+						if((!$is_refund_or_reversal && !$is_delayed_eot && (!get_user_option('s2member_auto_eot_time', $user_id) || $replace_finite_eot))
 						   || ($is_refund_or_reversal && $is_partial_refund && $GLOBALS['WS_PLUGIN__']['s2member']['o']['triggers_immediate_eot'] === 'refunds,partial_refunds,reversals')
 						   || ($is_refund_or_reversal && !$is_partial_refund && $GLOBALS['WS_PLUGIN__']['s2member']['o']['triggers_immediate_eot'] === 'refunds,partial_refunds,reversals')
 						   || ($is_refund_or_reversal && !$is_partial_refund && $GLOBALS['WS_PLUGIN__']['s2member']['o']['triggers_immediate_eot'] === 'refunds,reversals')
@@ -327,15 +340,14 @@ if(!class_exists('c_ws_plugin__s2member_paypal_notify_in_subscr_or_rp_eots_w_lev
 							}
 							else $paypal['s2member_log'][] = 'Unable to (demote|delete) Member. The existing User ID is associated with an Administrator. Stopping here. Otherwise, an Administrator could lose access.';
 						}
-						else if($is_delayed_eot && !get_user_option('s2member_auto_eot_time', $user_id))
+						else if($is_delayed_eot && (!get_user_option('s2member_auto_eot_time', $user_id) || $replace_finite_eot))
 						{
 							if(!$user->has_cap('administrator')) // Do NOT process this routine on Administrators.
 							{
 								$processing = $during = TRUE; // Yes, we ARE processing this.
 
-								$auto_eot_time = c_ws_plugin__s2member_utils_time::auto_eot_time($user_id, $paypal['period1'], $paypal['period3'], '', time());
-								/* We assume the last payment was today, because this is how newer PayPal accounts function with respect to EOT handling.
-								Newer PayPal accounts ( i.e., Subscription IDs starting with `I-`, will have their EOT triggered upon the last payment. */
+								$auto_eot_time = $stripe_covered_eot ? $stripe_covered_eot : c_ws_plugin__s2member_utils_time::auto_eot_time($user_id, $paypal['period1'], $paypal['period3'], '', time());
+								//261206.0804 Preserve the historical last-payment-today assumption for PayPal; Stripe uses its confirmed coverage above.
 								update_user_option($user_id, 's2member_auto_eot_time', $auto_eot_time); // s2Member will follow-up on this later.
 								delete_user_option($user_id, 's2member_auto_eot_details'); //260821.0057 A normal delayed expiration supersedes any stale provenance left by an older EOT.
 

@@ -151,6 +151,10 @@ if(!class_exists('c_ws_plugin__s2member_paypal_notify_in'))
 						foreach(array('s2member_paypal_proxy', 's2member_paypal_proxy_use', 's2member_paypal_proxy_coupon', 's2member_paypal_proxy_return_url', 's2member_paypal_proxy_verification') as $_unverified_proxy_field)
 							unset($_REQUEST[$_unverified_proxy_field]);
 						unset($_unverified_proxy_field);
+						//261209.1734 Native PayPal IPN does not authenticate s2Member's locally resolved calendar offer.
+						foreach(array_keys($paypal) as $_calendar_key)
+							if(strpos((string)$_calendar_key, 's2cal_') === 0) unset($paypal[$_calendar_key]);
+						unset($_calendar_key);
 					}
 
 					$coupon = (!empty($_REQUEST['s2member_paypal_proxy_coupon']) && is_array($_REQUEST['s2member_paypal_proxy_coupon'])) ? stripslashes_deep($_REQUEST['s2member_paypal_proxy_coupon']) : array();

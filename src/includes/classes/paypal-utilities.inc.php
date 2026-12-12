@@ -2522,6 +2522,334 @@ if(!class_exists("c_ws_plugin__s2member_paypal_utilities"))
 					}
 
 				/**
+				 * Encodes binary data with URL-safe Base64 and no padding.
+				 *
+				 * @since 261123.0259
+				 *
+				 * @param string $value Binary/string value.
+				 * @return string URL-safe Base64 value.
+				 */
+				protected static function paypal_checkout_button_base64url_encode($value = '')
+					{
+						return rtrim(strtr(base64_encode((string)$value), '+/', '-_'), '=');
+					}
+
+				/**
+				 * Decodes URL-safe Base64 without accepting malformed input.
+				 *
+				 * @since 261123.0259
+				 *
+				 * @param string $value URL-safe Base64 value.
+				 * @return string|bool Decoded value, else FALSE.
+				 */
+				protected static function paypal_checkout_button_base64url_decode($value = '')
+					{
+						$value = (string)$value;
+						if($value === '' || !preg_match('/^[A-Za-z0-9_-]+$/', $value))
+							return FALSE;
+
+						$padding = strlen($value) % 4;
+						if($padding)
+							$value .= str_repeat('=', 4 - $padding);
+
+						return base64_decode(strtr($value, '-_', '+/'), TRUE);
+					}
+
+				/**
+				 * Returns a purpose-specific signing key for compact PayPal Checkout transports.
+				 *
+				 * @since 261123.0259
+				 *
+				 * @param string $purpose Signing purpose.
+				 * @return string Binary HMAC key.
+				 */
+				protected static function paypal_checkout_button_transport_key($purpose = '')
+					{
+						return hash_hmac('sha256', 's2member:paypal-checkout:'.(string)$purpose, c_ws_plugin__s2member_utils_encryption::key(), TRUE);
+					}
+
+				/**
+				 * Copy only known calendar offer metadata from an already authenticated purchase definition.
+				 * @since 261209.1734
+				 * @return array Descriptive fields, not payment or entitlement instructions.
+				 */
+				public static function calendar_checkout_metadata($source = array())
+				{
+					$result = array();
+					if(!is_array($source) || (empty($source['s2cal_rs']) && empty($source['s2cal_re']))) return $result;
+					foreach(array('rs', 'sa', 're', 'start', 'end', 'quote_date', 'timezone', 'ta', 'tp', 'tt', 'ra', 'rp', 'rt') as $key)
+						if(isset($source['s2cal_'.$key]) && is_scalar($source['s2cal_'.$key]))
+							$result['s2cal_'.$key] = (string)$source['s2cal_'.$key];
+					return $result;
+				}
+
+				/**
+				 * Creates a deterministic, signed purchase definition for rendered PayPal Checkout buttons.
+				 *
+				 * Runtime/user state is intentionally excluded so cached buttons remain reusable and URLs stay bounded.
+				 *
+				 * @since 261123.0259
+				 *
+				 * @param array $token Render-time PayPal Checkout token.
+				 * @return string Compact signed definition, else an empty string.
+				 */
+				public static function paypal_checkout_button_definition_create($token = array())
+					{
+						if(!is_array($token))
+							return '';
+
+						$definition = array();
+						foreach(array('item_name', 'item_number', 'custom', 'amount', 'cc', 'ns', 'rr', 'rp', 'rt', 'rrt', 'rra', 'ta', 'tp', 'tt', 'return', 'cancel') as $key)
+							if(array_key_exists($key, $token))
+								$definition[$key] = is_scalar($token[$key]) ? (string)$token[$key] : '';
+
+						//261209.1734 Include calendar metadata in the signed compact purchase definition.
+						$definition = array_merge($definition, self::calendar_checkout_metadata($token));
+
+						//261123.0259 Membership buttons need runtime account/subscription context; SP and independent-Ccaps buttons do not.
+						$definition['member_ctx'] = array_key_exists('rp', $token) || array_key_exists('rt', $token) || array_key_exists('ta', $token) || array_key_exists('tp', $token);
+
+						//261123.0259 Strip only s2Member's standard runtime return transaction. A filter-supplied custom transaction stays intact for backward compatibility.
+						$definition['return_tra'] = FALSE;
+						if(!empty($definition['return']))
+						{
+							$query = parse_url($definition['return'], PHP_URL_QUERY);
+							$args = array();
+							if(is_string($query))
+								parse_str($query, $args);
+							if(isset($args['s2member_paypal_return_tra']))
+							{
+								$return_tra = c_ws_plugin__s2member_utils_arrays::maybe_unserialize(c_ws_plugin__s2member_utils_encryption::decrypt((string)$args['s2member_paypal_return_tra']));
+								$expected = array(
+									'ta' => isset($token['ta']) ? (string)$token['ta'] : '', 'tp' => isset($token['tp']) ? (string)$token['tp'] : '', 'tt' => isset($token['tt']) ? (string)$token['tt'] : '',
+									'ra' => isset($token['amount']) ? (string)$token['amount'] : '', 'rp' => isset($token['rp']) ? (string)$token['rp'] : '', 'rt' => isset($token['rt']) ? (string)$token['rt'] : '',
+									'rr' => isset($token['rr']) ? (string)$token['rr'] : '', 'rrt' => isset($token['rrt']) ? (string)$token['rrt'] : '', 'rra' => isset($token['rra']) ? (string)$token['rra'] : '',
+									'invoice' => isset($token['invoice']) ? (string)$token['invoice'] : '', 'checksum' => isset($token['checksum']) ? (string)$token['checksum'] : '',
+								);
+								if(is_array($return_tra) && $return_tra === $expected)
+								{
+									$definition['return_tra'] = TRUE;
+									$definition['return'] = remove_query_arg('s2member_paypal_return_tra', $definition['return']);
+								}
+							}
+						}
+
+						$json = wp_json_encode($definition);
+						if(!is_string($json) || $json === '')
+							return '';
+
+						$mode = function_exists('gzdeflate') ? 'z' : 'j';
+						$payload = ($mode === 'z') ? gzdeflate($json, 9) : $json;
+						if(!is_string($payload) || $payload === '')
+							return '';
+
+						$payload = self::paypal_checkout_button_base64url_encode($payload);
+						$unsigned = 's2ppd1.'.$mode.'.'.$payload;
+						$signature = self::paypal_checkout_button_base64url_encode(hash_hmac('sha256', $unsigned, self::paypal_checkout_button_transport_key('definition'), TRUE));
+
+						return $unsigned.'.'.$signature;
+					}
+
+				/**
+				 * Validates and parses a compact PayPal Checkout purchase definition.
+				 *
+				 * @since 261123.0259
+				 *
+				 * @param string $transport Compact signed definition.
+				 * @return array|bool Parsed definition, else FALSE.
+				 */
+				public static function paypal_checkout_button_definition_parse($transport = '')
+					{
+						$transport = (string)$transport;
+						if($transport === '' || strlen($transport) > 4096 || !preg_match('/^s2ppd1\\.([zj])\\.([A-Za-z0-9_-]+)\\.([A-Za-z0-9_-]+)$/', $transport, $matches))
+							return FALSE;
+
+						$unsigned = 's2ppd1.'.$matches[1].'.'.$matches[2];
+						$expected = self::paypal_checkout_button_base64url_encode(hash_hmac('sha256', $unsigned, self::paypal_checkout_button_transport_key('definition'), TRUE));
+						if(!hash_equals($expected, $matches[3]))
+							return FALSE;
+
+						$payload = self::paypal_checkout_button_base64url_decode($matches[2]);
+						if($payload === FALSE)
+							return FALSE;
+						if($matches[1] === 'z')
+						{
+							if(!function_exists('gzinflate') || ($payload = @gzinflate($payload, 32768)) === FALSE)
+								return FALSE;
+						}
+						if(strlen($payload) > 32768)
+							return FALSE;
+
+						$definition = json_decode($payload, TRUE);
+						if(!is_array($definition) || empty($definition['item_number']) || !isset($definition['amount']) || empty($definition['cc']) || empty($definition['return']) || empty($definition['cancel']))
+							return FALSE;
+
+						return $definition;
+					}
+
+				/**
+				 * Creates a short signed reference to an already-persisted Gateway Checkout.
+				 *
+				 * @since 261123.0259
+				 *
+				 * @param string $gateway_checkout_id Gateway Checkout ID.
+				 * @return string Signed reference, else an empty string.
+				 */
+				public static function paypal_checkout_button_reference_create($gateway_checkout_id = '')
+					{
+						$gateway_checkout_id = (string)$gateway_checkout_id;
+						if(!c_ws_plugin__s2member_gateway_checkouts::valid_id($gateway_checkout_id))
+							return '';
+
+						$unsigned = 's2ppr1.'.$gateway_checkout_id;
+						$signature = self::paypal_checkout_button_base64url_encode(hash_hmac('sha256', $unsigned, self::paypal_checkout_button_transport_key('reference'), TRUE));
+
+						return $unsigned.'.'.$signature;
+					}
+
+				/**
+				 * Resolves a short PayPal Checkout reference to its encrypted durable private token.
+				 *
+				 * @since 261123.0259
+				 *
+				 * @param string $reference Signed short reference.
+				 * @return array|bool Resolution result, else FALSE.
+				 */
+				public static function paypal_checkout_button_reference_resolve($reference = '')
+					{
+						$reference = (string)$reference;
+						if(!preg_match('/^s2ppr1\\.([A-Fa-f0-9-]+)\\.([A-Za-z0-9_-]+)$/', $reference, $matches))
+							return FALSE;
+
+						$id = (string)$matches[1];
+						if(!c_ws_plugin__s2member_gateway_checkouts::valid_id($id))
+							return FALSE;
+						$expected = self::paypal_checkout_button_reference_create($id);
+						if(!$expected || !hash_equals($expected, $reference))
+							return FALSE;
+
+						$state = c_ws_plugin__s2member_gateway_checkouts::load_state_uncached($id);
+						if(!$state || (string)$state['gateway'] !== 'paypal_checkout')
+							return FALSE;
+						$private = c_ws_plugin__s2member_gateway_checkouts::private_context_get($id);
+						if($private === FALSE || empty($private['paypal_checkout']['token']) || !is_array($private['paypal_checkout']['token']))
+							return FALSE;
+
+						return array('ok' => TRUE, 'reference' => TRUE, 'gateway_checkout_id' => $id, 'token' => $private['paypal_checkout']['token']);
+					}
+
+				/**
+				 * Materializes a cache-safe purchase definition into the existing durable Gateway Checkout state.
+				 *
+				 * @since 261123.0259
+				 *
+				 * @param string $transport Compact signed purchase definition.
+				 * @return array|bool Materialization result, else FALSE.
+				 */
+				public static function paypal_checkout_button_definition_materialize($transport = '')
+					{
+						$definition = self::paypal_checkout_button_definition_parse($transport);
+						if(!$definition)
+							return FALSE;
+
+						$identity = c_ws_plugin__s2member_gateway_checkouts::browser_identity();
+						if(empty($identity['id']) || empty($identity['token']))
+							return FALSE;
+
+						$id = (string)$identity['id'];
+						$ip = c_ws_plugin__s2member_utils_ip::current();
+						$referencing = c_ws_plugin__s2member_utils_users::get_user_subscr_or_wp_id();
+						$host = !empty($_SERVER['HTTP_HOST']) ? (string)$_SERVER['HTTP_HOST'] : (string)parse_url(home_url('/'), PHP_URL_HOST);
+
+						$token = array();
+						foreach(array('item_name', 'item_number', 'custom', 'amount', 'cc', 'ns', 'rr', 'rp', 'rt', 'rrt', 'rra', 'ta', 'tp', 'tt') as $key)
+							if(array_key_exists($key, $definition))
+								$token[$key] = (string)$definition[$key];
+
+						$token = array_merge($token, self::calendar_checkout_metadata($definition)); //261209.1734 Carry the verified definition into durable checkout state.
+						$token = array_merge(array(
+							'exp'         => time() + HOUR_IN_SECONDS,
+							'invoice'     => 's2mb-'.$id,
+							'ip'          => $ip,
+						), $token, array(
+							'on0'         => $referencing ? 'Referencing Customer ID' : 'Originating Domain',
+							'os0'         => $referencing ? (string)$referencing : $host,
+							'on1'         => 'Customer IP Address',
+							'os1'         => $ip,
+						));
+
+						if(!empty($definition['member_ctx']))
+						{
+							//261123.0259 Preserve the complete historical signup context at checkout start, before PayPal/webhook processing can change the member profile.
+							$token['old__subscr_gateway'] = get_user_option('s2member_subscr_gateway');
+							$token['old__subscr_id'] = get_user_option('s2member_subscr_id');
+							$token['old__subscr_baid'] = get_user_option('s2member_subscr_baid');
+							$token['old__subscr_cid'] = get_user_option('s2member_subscr_cid');
+							$token['old__ipn_signup_vars'] = c_ws_plugin__s2member_utils_users::get_user_ipn_signup_vars();
+							$token['ra'] = isset($token['amount']) ? (string)$token['amount'] : '';
+						}
+
+						$return = isset($definition['return']) ? (string)$definition['return'] : home_url('/?s2member_paypal_return=1');
+						if(!empty($definition['return_tra']))
+						{
+							$return_tra = array();
+							foreach(array('ta', 'tp', 'tt', 'ra', 'rp', 'rt', 'rr', 'rrt', 'rra') as $key)
+								$return_tra[$key] = isset($token[$key]) ? (string)$token[$key] : '';
+							$return_tra['invoice'] = $token['invoice'];
+							$return_tra['checksum'] = md5($token['invoice'].$token['ip'].$token['item_number']);
+							$return = add_query_arg('s2member_paypal_return_tra', urlencode(c_ws_plugin__s2member_utils_encryption::encrypt(serialize($return_tra))), $return);
+						}
+						$token['return'] = $return;
+						$token['cancel'] = isset($definition['cancel']) ? (string)$definition['cancel'] : home_url('/');
+						$token['checksum'] = md5($token['invoice'].$token['ip'].$token['item_number']);
+						$token['gateway_checkout_id'] = $id;
+						$token['gateway_checkout_token'] = (string)$identity['token'];
+
+						$prepared = self::paypal_checkout_button_gateway_checkout_prepare($token, TRUE);
+						if(empty($prepared['ok']))
+						{
+							c_ws_plugin__s2member_gateway_checkouts::delete($id);
+							return FALSE;
+						}
+
+						$reference = self::paypal_checkout_button_reference_create($id);
+						if(!$reference)
+						{
+							c_ws_plugin__s2member_gateway_checkouts::delete($id);
+							return FALSE;
+						}
+
+						return array('ok' => TRUE, 'materialized' => TRUE, 'gateway_checkout_id' => $id, 'checkout_t' => $reference, 'token' => $token);
+					}
+
+				/**
+				 * Resolves compact definitions, short durable references, and legacy encrypted full tokens.
+				 *
+				 * @since 261123.0259
+				 *
+				 * @param string $transport          Browser transport value.
+				 * @param bool   $materialize_allowed Allow a compact definition to create durable state.
+				 * @return array|bool Resolution result, else FALSE.
+				 */
+				public static function paypal_checkout_button_transport_resolve($transport = '', $materialize_allowed = FALSE)
+					{
+						$transport = (string)$transport;
+						if(strpos($transport, 's2ppd1.') === 0)
+							return $materialize_allowed ? self::paypal_checkout_button_definition_materialize($transport) : FALSE;
+						if(strpos($transport, 's2ppr1.') === 0)
+							return self::paypal_checkout_button_reference_resolve($transport);
+
+						$raw = c_ws_plugin__s2member_utils_encryption::decrypt($transport);
+						if(!$raw)
+							$raw = c_ws_plugin__s2member_utils_encryption::decrypt(urldecode($transport));
+						$token = c_ws_plugin__s2member_utils_arrays::maybe_unserialize($raw);
+						if(!is_array($token))
+							return FALSE;
+
+						return array('ok' => TRUE, 'legacy' => TRUE, 'token' => $token);
+					}
+
+				/**
 				 * Starts or resumes a standalone Framework PayPal Checkout button using shared durable state.
 				 *
 				 * @since 260928.1520
@@ -3179,6 +3507,7 @@ if(!class_exists("c_ws_plugin__s2member_paypal_utilities"))
 							'option_name1' => isset($token['on0']) ? (string)$token['on0'] : '', 'option_selection1' => isset($token['os0']) ? (string)$token['os0'] : '',
 							'option_name2' => isset($token['on1']) ? (string)$token['on1'] : '', 'option_selection2' => isset($token['os1']) ? (string)$token['os1'] : '',
 						);
+						$paypal = array_merge($paypal, self::calendar_checkout_metadata($token)); //261209.1734 Retain the purchased calendar offer in signup variables.
 						if(isset($token['tax']))
 							$paypal['tax'] = (string)$token['tax'];
 
@@ -3189,9 +3518,10 @@ if(!class_exists("c_ws_plugin__s2member_paypal_utilities"))
 						if(array_key_exists('s2member_paypal_proxy_return_url', $token))
 							$notify_extra['s2member_paypal_proxy_return_url'] = (string)$token['s2member_paypal_proxy_return_url'];
 
-						//261115.0113 Only Framework button captures use the local Notify processor; Pro and other callers keep their HTTP path.
-						// The existing done marker and outer Checkout lock still govern duplicate fulfillment.
-						$in_process = ($proxy_use === 'paypal_checkout' && strpos($invoice, 's2mb-') === 0 && apply_filters('ws_plugin__s2member_paypal_checkout_internal_notify', TRUE, $invoice, $pu_cap_id));
+						//261210.0145 Verified coordinator captures include membership and Specific Post/Page Pro-Forms; retain the transport opt-out and existing fulfillment locks.
+						$in_process = ((($proxy_use === 'paypal_checkout' && strpos($invoice, 's2mb-') === 0)
+						                || ($proxy_use === 'pro-emails' && (strpos($invoice, 's2mpf-') === 0 || strpos($invoice, 's2msp-') === 0)))
+						               && apply_filters('ws_plugin__s2member_paypal_checkout_internal_notify', TRUE, $invoice, $pu_cap_id));
 						$notify_result = self::paypal_checkout_notify_once($paypal, 's2m_ppco_capture_done_'.md5($pu_cap_id), $proxy_use, $notify_extra, $in_process);
 						if(empty($notify_result['ok']))
 							return array('ok' => FALSE, 'error' => !empty($notify_result['error']) ? (string)$notify_result['error'] : 'notify_proxy_failed');
@@ -3230,7 +3560,7 @@ if(!class_exists("c_ws_plugin__s2member_paypal_utilities"))
 				 * @param string $done_option Local fulfillment done-marker option name.
 				 * @param string $proxy_use   Optional proxy-use routing value.
 				 * @param array  $extra       Optional additional server-side Notify variables.
-				 * @param bool   $in_process  Dispatch one trusted Framework capture without a same-site HTTP request.
+				 * @param bool   $in_process  Dispatch a verified Checkout notification without a same-site HTTP request.
 				 *
 				 * @return array Result with ok/processed/duplicate/error and response details.
 				 */
@@ -3294,9 +3624,9 @@ if(!class_exists("c_ws_plugin__s2member_paypal_utilities"))
 								$extra     = !empty($notify_context['extra']) && is_array($notify_context['extra']) ? $notify_context['extra'] : array();
 
 								//261115.0118 Preserve a valid legacy proxy credential whenever the caller uses the existing HTTP transport.
-								//261115.0450 Only the two PayPal Checkout-owned proxy routes can enter the isolated local Notify core.
-								// Pro, other gateways, and arbitrary custom proxy-use values retain the existing signed HTTP transport.
-								$use_internal_notify = ($in_process && in_array($proxy_use, array('paypal_checkout', 'paypal_checkout_webhook'), TRUE));
+								//261210.0145 Pro account preparation can replace the Checkout route with email and initial-payment flags; preserve those exact trusted routes locally.
+								//261210.0145 Unknown custom routes and callers opting out of local dispatch retain the existing HTTP transport.
+								$use_internal_notify = ($in_process && in_array($proxy_use, array('paypal_checkout', 'paypal_checkout_webhook', 'pro-emails', 'pro-emails,subscr-signup-as-subscr-payment'), TRUE));
 								$notify_url = home_url('/?s2member_paypal_notify=1');
 								$notify_post = array_merge($paypal, $extra, array(
 									's2member_paypal_proxy'              => 'paypal',
@@ -3362,6 +3692,10 @@ if(!class_exists("c_ws_plugin__s2member_paypal_utilities"))
 						$prior_email_config = c_ws_plugin__s2member_email_configs::email_config_status();
 						$prior_user_id = get_current_user_id();
 						$prior_internal_dispatch = self::$paypal_proxy_internal_dispatch; //261117.0357 Nested calls must restore the outer trusted context.
+						//261210.0145 Registration and Notify hooks can nest a local delivery inside a signed Notify; preserve the outer replay claim and parser outcome.
+						$prior_v2_claim = self::$paypal_proxy_v2_active_claim;
+						$prior_v2_rejection = self::$paypal_proxy_v2_rejection_status;
+						$prior_v2_completed_replay = self::$paypal_proxy_v2_completed_replay;
 
 						try
 							{
@@ -3405,6 +3739,10 @@ if(!class_exists("c_ws_plugin__s2member_paypal_utilities"))
 						finally
 							{
 								self::$paypal_proxy_internal_dispatch = $prior_internal_dispatch; //261117.0357 Never leave a trusted bypass active after an exception.
+								//261210.0145 The inner parser must not consume or erase the surrounding signed delivery's state.
+								self::$paypal_proxy_v2_active_claim = $prior_v2_claim;
+								self::$paypal_proxy_v2_rejection_status = $prior_v2_rejection;
+								self::$paypal_proxy_v2_completed_replay = $prior_v2_completed_replay;
 								$_GET = $prior_get;
 								$_POST = $prior_post;
 								$_REQUEST = $prior_request;
@@ -3565,6 +3903,8 @@ if(!class_exists("c_ws_plugin__s2member_paypal_utilities"))
 						'option_name2' => (string)$stored_token['on1'], 'option_selection2' => (string)$stored_token['os1'],
 					);
 
+					$paypal = array_merge($paypal, self::calendar_checkout_metadata($stored_token)); //261209.1734 Use the durable verified purchase, not browser-supplied metadata.
+
 					//261115.0413 Browser confirmation and verified webhook activation share this checked Framework button subscription.
 					// Keep the existing subscription completion marker, but avoid a second HTTP request to this same WordPress site.
 					$in_process = apply_filters('ws_plugin__s2member_paypal_checkout_internal_notify', TRUE, $invoice, $subscription_id);
@@ -3612,6 +3952,9 @@ if(!class_exists("c_ws_plugin__s2member_paypal_utilities"))
 					{
 						if(!is_array($token))
 							return array();
+
+						//261210.0056 TODO: For calendar rs offers, schedule regular billing from the resolved start_time instead of a duration-based trial cycle.
+						// Preserve initial charges, free trials, installment counts, plan identity, retry timestamps and verified browser/webhook fulfillment; test setup-fee collection and failure before changing the current plan.
 
 						$invoice = (string)$token['invoice'];
 						$gateway_checkout_id = !empty($token['gateway_checkout_id']) && c_ws_plugin__s2member_gateway_checkouts::valid_id((string)$token['gateway_checkout_id']) ? (string)$token['gateway_checkout_id'] : '';

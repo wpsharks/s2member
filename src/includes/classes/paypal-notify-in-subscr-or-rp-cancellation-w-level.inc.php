@@ -117,16 +117,23 @@ if (!class_exists ("c_ws_plugin__s2member_paypal_notify_in_subscr_or_rp_cancella
 														$user_reg_ip = get_user_option ("s2member_registration_ip", $user_id); // Original IP during Registration.
 														$user_reg_ip = $paypal["ip"] = ($user_reg_ip) ? $user_reg_ip : $paypal["ip"]; // Now merge conditionally.
 
-														if (!get_user_option ("s2member_auto_eot_time", $user_id)) // Respect existing.
+														//261206.1240 A finite collection cutoff is an upper bound, not evidence that the final installment was paid. A real cancellation may end access earlier.
+														$stripe_finite_eot = c_ws_plugin__s2member_utils_users::stripe_notification_finite_eot($user_id, $paypal);
+														if (!get_user_option ("s2member_auto_eot_time", $user_id) || $stripe_finite_eot) // Respect manually set EOTs.
 															{
 																$processing = $during = true; // Yes, we ARE processing this.
 
-																//260517 Use PayPal next billing time for verified PPCO proxy EOT.
+																//261206.0755 Use confirmed Stripe subscription coverage, not an estimate from the last payment date. Preserve PPCO and legacy fallbacks.
+																$subscr_access_through = c_ws_plugin__s2member_utils_users::stripe_notification_access_through($user_id, $paypal);
 																$auto_eot_time = ($proxy_user_id && $proxy_next_billing_time)
 																	? $proxy_next_billing_time
-																	: c_ws_plugin__s2member_utils_time::auto_eot_time ($user_id, $paypal["period1"], $paypal["period3"]);
+																	: c_ws_plugin__s2member_utils_time::auto_eot_time ($user_id, $paypal["period1"], $paypal["period3"], '', 0, 0, $subscr_access_through);
 
+																//261206.1240 Never extend a fixed installment cutoff when the subscription is canceled. Retain its provenance until it is shortened or processed.
+																if($stripe_finite_eot) $auto_eot_time = min($auto_eot_time, $stripe_finite_eot);
 																update_user_option ($user_id, "s2member_auto_eot_time", $auto_eot_time); // s2Member follows-up later.
+																if($stripe_finite_eot && $auto_eot_time < $stripe_finite_eot)
+																	delete_user_option($user_id, 's2member_auto_eot_details');
 
 																$paypal["s2member_log"][] = "Auto-EOT Time for this account: " . date ("D M j, Y g:i a T", $auto_eot_time);
 
