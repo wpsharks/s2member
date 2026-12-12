@@ -2,9 +2,9 @@
 # This file is distributed under the same license as the  package.
 msgid ""
 msgstr ""
-"Project-Id-Version:  261120\n"
+"Project-Id-Version:  261212\n"
 "Report-Msgid-Bugs-To: http://wordpress.org/tag/s2member\n"
-"POT-Creation-Date: 2026-11-20 22:35:27+00:00\n"
+"POT-Creation-Date: 2026-12-12 05:35:22+00:00\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -250,7 +250,7 @@ msgstr ""
 #: pro/src/includes/classes/coupons.inc.php:266
 #: pro/src/includes/classes/gateways/authnet/authnet-utilities.inc.php:809
 #: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:387
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2057
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2598
 msgctxt "s2member-front percentage-symbol"
 msgid "%"
 msgstr ""
@@ -336,7 +336,7 @@ msgstr ""
 #: pro/src/includes/classes/gateways/paypal/paypal-cancellation-in.inc.php:116
 #: pro/src/includes/classes/gateways/paypal/paypal-cancellation-pf-in.inc.php:116
 #: pro/src/includes/classes/gateways/paypal/paypal-cancellation.inc.php:95
-#: pro/src/includes/classes/gateways/stripe/stripe-cancellation-in.inc.php:117
+#: pro/src/includes/classes/gateways/stripe/stripe-cancellation-in.inc.php:120
 msgctxt "s2member-front"
 msgid "<strong>Billing termination confirmed.</strong> Your account has been cancelled."
 msgstr ""
@@ -350,9 +350,9 @@ msgstr ""
 #: pro/src/includes/classes/gateways/paypal/paypal-cancellation-pf-in.inc.php:128
 #: pro/src/includes/classes/gateways/paypal/paypal-cancellation-pf-in.inc.php:145
 #: pro/src/includes/classes/gateways/paypal/paypal-cancellation-pf-in.inc.php:158
-#: pro/src/includes/classes/gateways/stripe/stripe-cancellation-in.inc.php:128
-#: pro/src/includes/classes/gateways/stripe/stripe-cancellation-in.inc.php:138
-#: pro/src/includes/classes/gateways/stripe/stripe-cancellation-in.inc.php:148
+#: pro/src/includes/classes/gateways/stripe/stripe-cancellation-in.inc.php:131
+#: pro/src/includes/classes/gateways/stripe/stripe-cancellation-in.inc.php:141
+#: pro/src/includes/classes/gateways/stripe/stripe-cancellation-in.inc.php:151
 msgctxt "s2member-front"
 msgid "<strong>Billing terminated.</strong> Your account has been cancelled."
 msgstr ""
@@ -364,88 +364,96 @@ msgstr ""
 #: pro/src/includes/classes/gateways/paypal/paypal-cancellation.inc.php:87
 #: pro/src/includes/classes/gateways/paypal/paypal-update-in.inc.php:159
 #: pro/src/includes/classes/gateways/paypal/paypal-update-pf-in.inc.php:151
-#: pro/src/includes/classes/gateways/stripe/stripe-cancellation-in.inc.php:157
+#: pro/src/includes/classes/gateways/stripe/stripe-cancellation-in.inc.php:160
 #: pro/src/includes/classes/gateways/stripe/stripe-update-in.inc.php:133
 msgctxt "s2member-front"
 msgid "You're <strong>NOT</strong> logged in."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-checkout-in.inc.php:293
-#: pro/src/includes/classes/gateways/authnet/authnet-checkout-in.inc.php:647
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:351
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:683
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:418
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:767
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:486
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:932
-#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:1022
+#: pro/src/includes/classes/gateways/authnet/authnet-checkout-in.inc.php:75
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:79
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:79
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:82
+msgctxt "s2member-front"
+msgid "The calendar payment offer has expired. Please reload the form and try again."
+msgstr ""
+
+#: pro/src/includes/classes/gateways/authnet/authnet-checkout-in.inc.php:305
+#: pro/src/includes/classes/gateways/authnet/authnet-checkout-in.inc.php:664
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:363
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:700
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:433
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:787
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:498
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:949
+#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:1024
 msgctxt "s2member-front"
 msgid "<strong>Thank you.</strong> Your account has been updated."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-checkout-in.inc.php:500
-#: pro/src/includes/classes/gateways/authnet/authnet-checkout-in.inc.php:767
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:514
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:839
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:598
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:921
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:757
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:1089
-#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:1026
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:959
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1310
+#: pro/src/includes/classes/gateways/authnet/authnet-checkout-in.inc.php:516
+#: pro/src/includes/classes/gateways/authnet/authnet-checkout-in.inc.php:785
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:530
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:857
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:617
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:942
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:773
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:1107
+#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:1028
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:979
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1332
 msgctxt "s2member-front"
 msgid "<strong>Thank you.</strong> Your account has been approved.<br />&mdash; Please <a href=\"%s\" rel=\"nofollow\">log in</a>."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-checkout-in.inc.php:511
-#: pro/src/includes/classes/gateways/authnet/authnet-checkout-in.inc.php:542
-#: pro/src/includes/classes/gateways/authnet/authnet-checkout-in.inc.php:776
-#: pro/src/includes/classes/gateways/authnet/authnet-checkout-in.inc.php:802
+#: pro/src/includes/classes/gateways/authnet/authnet-checkout-in.inc.php:527
+#: pro/src/includes/classes/gateways/authnet/authnet-checkout-in.inc.php:558
+#: pro/src/includes/classes/gateways/authnet/authnet-checkout-in.inc.php:794
+#: pro/src/includes/classes/gateways/authnet/authnet-checkout-in.inc.php:820
 #: pro/src/includes/classes/gateways/authnet/authnet-registration-in.inc.php:130
 #: pro/src/includes/classes/gateways/authnet/authnet-registration-in.inc.php:152
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:523
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:549
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:848
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:874
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:607
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:633
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:930
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:956
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:766
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:792
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:1098
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:1124
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:539
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:565
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:866
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:892
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:626
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:652
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:951
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:977
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:782
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:808
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:1116
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:1142
 #: pro/src/includes/classes/gateways/paypal/paypal-registration-in.inc.php:130
 #: pro/src/includes/classes/gateways/paypal/paypal-registration-in.inc.php:152
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:982
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1326
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1002
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1348
 #: pro/src/includes/classes/gateways/stripe/stripe-registration-in.inc.php:134
 msgctxt "s2member-front"
 msgid "<strong>Oops.</strong> A slight problem. Please contact Support for assistance."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-checkout-in.inc.php:531
-#: pro/src/includes/classes/gateways/authnet/authnet-checkout-in.inc.php:793
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:540
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:865
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:624
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:947
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:783
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:1115
-#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:1024
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:960
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1311
+#: pro/src/includes/classes/gateways/authnet/authnet-checkout-in.inc.php:547
+#: pro/src/includes/classes/gateways/authnet/authnet-checkout-in.inc.php:811
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:556
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:883
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:643
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:968
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:799
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:1133
+#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:1026
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:980
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1333
 msgctxt "s2member-front"
 msgid "<strong>Thank you.</strong> Your account has been approved.<br />&mdash; You'll receive an email momentarily."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-checkout-in.inc.php:813
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:885
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:967
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:1135
+#: pro/src/includes/classes/gateways/authnet/authnet-checkout-in.inc.php:831
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:903
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:988
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:1153
 #: pro/src/includes/classes/gateways/paypal/paypal-update-pf-in.inc.php:142
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1330
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1352
 msgctxt "s2member-front"
 msgid "<strong>Unknown error.</strong> Please contact Support for assistance."
 msgstr ""
@@ -463,8 +471,8 @@ msgstr ""
 #: pro/src/includes/classes/gateways/stripe/stripe-form-in.inc.php:237
 #: pro/src/includes/classes/gateways/stripe/stripe-form-in.inc.php:318
 #: pro/src/includes/classes/gateways/stripe/stripe-form-in.inc.php:392
-#: pro/src/includes/classes/gateways/stripe/stripe-form-in.inc.php:492
-#: pro/src/includes/classes/gateways/stripe/stripe-form-in.inc.php:675
+#: pro/src/includes/classes/gateways/stripe/stripe-form-in.inc.php:495
+#: pro/src/includes/classes/gateways/stripe/stripe-form-in.inc.php:681
 msgctxt "s2member-front"
 msgid "Security Verification"
 msgstr ""
@@ -474,7 +482,7 @@ msgstr ""
 #: pro/src/includes/classes/gateways/paypal/paypal-form-in.inc.php:284
 #: pro/src/includes/classes/gateways/paypal/paypal-form-in.inc.php:797
 #: pro/src/includes/classes/gateways/stripe/stripe-form-in.inc.php:291
-#: pro/src/includes/classes/gateways/stripe/stripe-form-in.inc.php:647
+#: pro/src/includes/classes/gateways/stripe/stripe-form-in.inc.php:653
 msgctxt "s2member-front"
 msgid "Additional Info"
 msgstr ""
@@ -669,11 +677,11 @@ msgid "Authorize.Net configuration error. Your Authorize.Net Signature Key is no
 msgstr ""
 
 #: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:234
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:518
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:519
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:260
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:649
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:650
 #: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:252
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:540
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:533
 msgctxt "s2member-front"
 msgid "You must <a href=\"%s\" rel=\"nofollow\">log in</a> to cancel your account."
 msgstr ""
@@ -694,11 +702,11 @@ msgid "Nothing to cancel. You have NO recurring fees."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:251
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:529
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:530
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:268
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:660
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:661
 #: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:266
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:551
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:544
 msgctxt "s2member-front"
 msgid "You must <a href=\"%s\" rel=\"nofollow\">log in</a> to update your billing information."
 msgstr ""
@@ -910,7 +918,7 @@ msgstr ""
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:424
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:561
 #: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:348
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:476
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:469
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Missing \"ra\" attribute. The Regular Amount. Must be >= 0.00."
 msgstr ""
@@ -920,7 +928,7 @@ msgstr ""
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:427
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:564
 #: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:351
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:479
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:472
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"ra\" attribute. The Regular Amount. Must be numeric."
 msgstr ""
@@ -930,7 +938,7 @@ msgstr ""
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:430
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:567
 #: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:354
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:482
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:475
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"ra\" attribute. The Regular Amount. Must be >= 0.00."
 msgstr ""
@@ -984,19 +992,16 @@ msgid "Invalid form configuration. Invalid \"custom\" attribute. Must start with
 msgstr ""
 
 #: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:398
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:413
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"tt, tp\" attributes. There is an Intial/Trial amount, and \"tt\" (Trial Term) attribute is \"D\", and \"tp\" (Trial Period) > 365."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:401
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:416
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"tt, tp\" attributes. There is an Intial/Trial amount, and \"tt\" (Trial Term) attribute is \"W\", and \"tp\" (Trial Period) > 52."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:404
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:419
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"tt, tp\" attributes. There is an Intial/Trial amount, and \"tt\" (Trial Term) attribute is \"M\", and \"tp\" (Trial Period) > 12."
 msgstr ""
@@ -1008,7 +1013,7 @@ msgstr ""
 
 #: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:410
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:504
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:425
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:417
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"ta\" attribute. The Trial Amount. When provided, must be numeric."
 msgstr ""
@@ -1026,35 +1031,35 @@ msgstr ""
 
 #: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:419
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:513
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:434
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:427
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Missing \"rp\" attribute. The Regular Period. Must be >= 1."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:422
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:516
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:437
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:430
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"rp\" attribute. The Regular Period. Must be numeric."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:425
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:519
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:440
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:433
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"rp\" attribute. The Regular Period. Must be >= 1."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:428
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:522
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:443
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:436
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Missing \"rt\" attribute. The Regular Term. Must be one of D,W,M,Y,L."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:431
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:525
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:446
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:439
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"rt\" attribute. The Regular Term. Must be one of D,W,M,Y,L."
 msgstr ""
@@ -1066,49 +1071,49 @@ msgstr ""
 
 #: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:437
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:528
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:449
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:442
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"rt, rp, rr\" attributes. The \"rt\" (Regular Term) attribute is \"D\", \"rp\" (Regular Period) > 365, and \"rr\" is not \"BN\" (Buy Now)."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:440
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:531
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:452
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:445
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"rt, rp, rr\" attributes. The \"rt\" (Regular Term) attribute is \"W\", \"rp\" (Regular Period) > 52, and \"rr\" is not \"BN\" (Buy Now)."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:443
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:534
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:455
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:448
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"rt, rp, rr\" attributes. The \"rt\" (Regular Term) attribute is \"M\", \"rp\" (Regular Period) > 12, and \"rr\" is not \"BN\" (Buy Now)."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:446
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:543
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:458
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:451
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"rt, rp, rr\" attributes. The \"rt\" (Regular Term) attribute is \"Y\", \"rp\" (Regular Period) > 1, and \"rr\" is not \"BN\" (Buy Now)."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:449
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:546
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:461
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:454
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"rp, rt\" attributes. The \"rt\" (Regular Term) attribute is \"L\" (Lifetime), and \"rp\" (Regular Period) > 1."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:452
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:549
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:464
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:457
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"rt, rr\" attributes. The \"rt\" (Regular Term) attribute is \"L\" (Lifetime), and \"rr\" is not \"BN\" (Buy Now)."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:455
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:552
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:467
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:460
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Missing \"level_ccaps_eotper\" attribute. Please check Shortcode Attributes."
 msgstr ""
@@ -1117,371 +1122,371 @@ msgstr ""
 #: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:461
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:555
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:558
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:470
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:473
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:463
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:466
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"level_ccaps_eotper\" attribute. Please check Shortcode Attributes."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:476
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:573
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:491
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:484
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"rr\" attribute. Regular Recurring. When provided, must be 0, 1, or BN."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:479
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:576
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:494
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:487
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"rr, tp\" attributes. The \"rr\" (Regular Recurring) attribute is \"BN\" (Buy Now), and \"tp\" (Trial Period) is not \"0\"."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:482
 #: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:579
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:497
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:490
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"level, rr\" attributes. The \"level\" (Level) attribute is \"*\" for (Independent Custom Capabilities), and \"rr\" is not \"BN\" (Buy Now)."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:485
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:582
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:486
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:583
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"ta, tp, tt\" attributes. Trial Period. When provided, these cannot be exactly the same as your \"ra, rp, rt\" attributes."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:488
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:585
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:504
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:489
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:586
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:497
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"rrt\" attribute. Recurring Times (fixed). When provided, must be numeric."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:491
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:588
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:507
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:492
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:589
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:500
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"rrt\" attribute. Recurring Times (fixed). When provided, must be >= 1."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:494
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:591
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:510
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:495
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:592
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:503
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"rr, rrt\" attributes. When \"rrt\" (Recurring Times) is provided, \"rr\" (Regular Recurring) must be 1."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:521
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:571
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:622
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:678
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:777
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:652
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:702
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:753
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:809
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:908
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:543
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:560
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:613
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:642
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:725
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:522
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:572
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:623
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:679
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:778
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:653
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:703
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:754
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:810
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:909
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:536
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:553
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:606
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:635
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:718
 msgctxt "s2member-front"
 msgid "Missing or invalid Security Verification. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:524
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:532
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:689
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:655
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:663
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:820
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:546
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:554
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:664
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:525
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:533
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:690
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:656
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:664
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:821
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:539
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:547
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:657
 msgctxt "s2member-admin"
 msgid "Unable to process. You are an Administrator. Stopping here for security. Otherwise, an Administrator could lose access."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:535
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:639
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:738
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:666
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:770
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:869
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:536
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:640
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:739
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:667
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:771
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:870
 msgctxt "s2member-front"
 msgid "Missing Card Type (Billing Method). Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:538
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:642
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:645
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:741
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:744
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:669
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:773
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:776
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:872
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:875
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:539
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:643
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:646
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:742
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:745
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:670
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:774
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:777
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:873
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:876
 msgctxt "s2member-front"
 msgid "Invalid Card Type (Billing Method). Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:541
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:648
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:747
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:672
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:779
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:878
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:542
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:649
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:748
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:673
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:780
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:879
 msgctxt "s2member-front"
 msgid "Missing Card Number. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:544
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:651
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:750
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:675
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:782
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:881
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:545
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:652
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:751
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:676
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:783
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:882
 msgctxt "s2member-front"
 msgid "Missing Card Expiration Date (mm/yyyy). Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:547
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:654
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:753
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:678
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:785
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:884
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:548
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:655
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:754
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:679
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:786
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:885
 msgctxt "s2member-front"
 msgid "Invalid Card Expiration Date. Must be in this format (mm/yyyy). Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:550
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:657
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:756
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:681
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:788
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:887
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:551
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:658
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:757
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:682
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:789
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:888
 msgctxt "s2member-front"
 msgid "Missing Card Verification Code. It's on the back of your Card. 3-4 digits. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:553
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:660
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:759
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:684
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:791
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:890
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:554
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:661
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:760
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:685
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:792
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:891
 msgctxt "s2member-front"
 msgid "Missing Card Start Date, or Issue #. Required for Maestro/Solo. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:556
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:663
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:762
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:687
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:794
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:893
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:557
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:664
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:763
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:688
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:795
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:894
 msgctxt "s2member-front"
 msgid "Missing Street Address. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:559
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:666
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:765
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:690
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:797
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:896
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:560
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:667
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:766
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:691
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:798
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:897
 msgctxt "s2member-front"
 msgid "Missing City/Town. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:562
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:669
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:768
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:693
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:800
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:899
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:633
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:716
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:563
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:670
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:769
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:694
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:801
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:900
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:626
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:709
 msgctxt "s2member-front"
 msgid "Missing State/Province. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:565
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:672
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:771
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:696
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:803
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:902
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:636
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:719
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:566
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:673
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:772
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:697
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:804
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:903
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:629
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:712
 msgctxt "s2member-front"
 msgid "Missing Country. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:568
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:675
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:774
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:699
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:806
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:905
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:639
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:722
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:569
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:676
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:775
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:700
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:807
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:906
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:632
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:715
 msgctxt "s2member-front"
 msgid "Missing Postal/Zip Code. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:576
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:627
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:692
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:707
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:758
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:823
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:567
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:618
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:667
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:577
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:628
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:693
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:708
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:759
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:824
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:560
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:611
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:660
 msgctxt "s2member-front"
 msgid "Missing First Name. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:579
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:630
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:695
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:710
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:761
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:826
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:570
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:621
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:670
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:580
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:631
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:696
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:711
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:762
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:827
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:563
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:614
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:663
 msgctxt "s2member-front"
 msgid "Missing Last Name. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:582
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:633
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:698
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:713
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:764
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:829
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:573
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:624
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:673
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:583
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:634
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:699
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:714
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:765
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:830
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:566
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:617
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:666
 msgctxt "s2member-front"
 msgid "Missing or invalid Email Address. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:585
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:636
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:701
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:716
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:767
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:832
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:576
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:627
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:676
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:586
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:637
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:702
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:717
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:768
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:833
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:569
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:620
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:669
 msgctxt "s2member-front"
 msgid "Invalid Email Address. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:592
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:708
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:723
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:839
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:583
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:683
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:593
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:709
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:724
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:840
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:576
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:676
 msgctxt "s2member-front"
 msgid "That Email Address is already in use. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:595
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:711
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:726
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:842
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:586
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:686
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:596
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:712
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:727
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:843
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:579
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:679
 msgctxt "s2member-front"
 msgid "Missing or invalid Username. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:598
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:714
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:729
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:845
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:589
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:689
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:599
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:715
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:730
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:846
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:582
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:682
 msgctxt "s2member-front"
 msgid "Invalid Username. Please try again. Use ONLY lowercase alphanumerics."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:601
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:717
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:732
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:848
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:592
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:692
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:602
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:718
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:733
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:849
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:585
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:685
 msgctxt "s2member-front"
 msgid "That Username is already in use. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:607
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:723
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:738
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:854
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:598
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:698
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:608
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:724
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:739
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:855
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:591
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:691
 msgctxt "s2member-front"
 msgid "Missing Password. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:610
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:726
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:741
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:857
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:601
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:701
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:611
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:727
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:742
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:858
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:594
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:694
 msgctxt "s2member-front"
 msgid "Invalid Password. Must be at least %1$s characters. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:613
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:729
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:744
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:860
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:604
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:704
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:614
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:730
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:745
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:861
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:597
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:697
 msgctxt "s2member-front"
 msgid "Invalid Password. Max length is 64 characters. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:616
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:732
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:747
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:863
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:607
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:707
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:617
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:733
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:748
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:864
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:600
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:700
 msgctxt "s2member-front"
 msgid "Password fields do NOT match. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:683
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:814
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:658
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:684
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:815
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:651
 msgctxt "s2member-front"
 msgid "You must <a href=\"%s\" rel=\"nofollow\">log in</a> to modify your billing plan."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:686
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:817
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:661
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:687
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:818
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:654
 msgctxt "s2member-front"
 msgid "You must <a href=\"%s\" rel=\"nofollow\">log in</a> before making this purchase."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:780
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:911
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:728
+#: pro/src/includes/classes/gateways/authnet/authnet-responses.inc.php:781
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:912
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:721
 msgctxt "s2member-front"
 msgid "Unknown form submission type. Please contact Support."
 msgstr ""
@@ -1554,17 +1559,17 @@ msgctxt "s2member-front"
 msgid "Error. Please contact Support for assistance."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/clickbank/clickbank-return-in.inc.php:182
+#: pro/src/includes/classes/gateways/clickbank/clickbank-return-in.inc.php:185
 msgctxt "s2member-front"
 msgid "ERROR: Unexpected txnType. Please contact Support for assistance.\\n\\nThe ClickBank txnType did not match a required action."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/clickbank/clickbank-return-in.inc.php:217
+#: pro/src/includes/classes/gateways/clickbank/clickbank-return-in.inc.php:220
 msgctxt "s2member-front"
 msgid "ERROR: Unable to verify POST vars. Please contact Support for assistance.\\n\\nThis is most likely related to an invalid ClickBank configuration. If you are the site owner, please check: s2Member → ClickBank Options."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/clickbank/clickbank-utilities.inc.php:282
+#: pro/src/includes/classes/gateways/clickbank/clickbank-utilities.inc.php:343
 msgctxt "s2member-front"
 msgid "<strong>Reminder:</strong> Purchases at this site will appear on your credit card or bank statement as: <code>ClickBank</code> or <code>CLKBANK*COM</code>."
 msgstr ""
@@ -1585,10 +1590,10 @@ msgctxt "s2member-front"
 msgid "Please <a href=\"%s\" rel=\"nofollow noopener\" target=\"_blank\">log in at PayPal</a> to cancel your Subscription."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:363
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:695
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:503
-#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:944
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:375
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-in.inc.php:712
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:515
+#: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:961
 msgctxt "s2member-front"
 msgid "<strong>Sorry.</strong> Your account is pending other changes. Please try again in 15 minutes."
 msgstr ""
@@ -1775,12 +1780,12 @@ msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"rt, rp, rr\" attributes. The \"rt\" (Regular Term) attribute is \"Y\", \"rp\" (Regular Period) > 5, and \"rr\" is not \"BN\" (Buy Now)."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:594
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:595
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"rr, rra\" attributes. When \"rr\" (Regular Recurring) is 0 or 1, \"rra\" (Recurring Retry Attempts) must be numeric."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:597
+#: pro/src/includes/classes/gateways/paypal/paypal-responses.inc.php:598
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"rr, rra\" attributes. When \"rr\" (Regular Recurring) is 0 or 1, \"rra\" (Recurring Retry Attempts) must be >= 0."
 msgstr ""
@@ -1793,7 +1798,7 @@ msgstr ""
 
 #: pro/src/includes/classes/gateways/paypal/paypal-sp-checkout-in.inc.php:123
 #: pro/src/includes/classes/gateways/paypal/paypal-sp-checkout-in.inc.php:351
-#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:1012
+#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:1014
 msgctxt "s2member-front"
 msgid "<strong>Oops.</strong> Unable to verify the completed PayPal Checkout transaction. Please contact Support for assistance."
 msgstr ""
@@ -1818,8 +1823,8 @@ msgstr ""
 
 #: pro/src/includes/classes/gateways/paypal/paypal-sp-checkout-in.inc.php:191
 #: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:790
-#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:908
-#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:958
+#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:910
+#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:960
 msgctxt "s2member-front"
 msgid "Unable to prepare this checkout. Please try again."
 msgstr ""
@@ -1831,8 +1836,8 @@ msgid "Payment is no longer required for this checkout."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/paypal/paypal-sp-checkout-in.inc.php:218
-#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:812
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:218
+#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:813
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:226
 #: pro/src/includes/classes/gateways/stripe/stripe-sp-checkout-in.inc.php:124
 msgctxt "s2member-front"
 msgid "Unable to initialize this payment securely. Please reload the checkout page and try again."
@@ -1868,78 +1873,89 @@ msgctxt "s2member-front"
 msgid "Unable to verify this checkout request. Please refresh the page and try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-cancellation-in.inc.php:124
+#: pro/src/includes/classes/gateways/stripe/stripe-cancellation-in.inc.php:127
 msgctxt "s2member-front"
 msgid "API failure. Please contact Support for assistance."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:140
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:147
 #: pro/src/includes/classes/gateways/stripe/stripe-css-js.inc.php:85
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2614
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2854
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3166
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3643
 msgctxt "s2member-front"
 msgid "The payment failed, please try again with a different card."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:230
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:238
 #: pro/src/includes/classes/gateways/stripe/stripe-sp-checkout-in.inc.php:136
 msgctxt "s2member-front"
 msgid "This checkout changed. Please reload the checkout page and submit it again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:239
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:247
 #: pro/src/includes/classes/gateways/stripe/stripe-sp-checkout-in.inc.php:145
 msgctxt "s2member-front"
 msgid "This checkout is already being processed. Please wait a moment and reload this page."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:388
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:698
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1037
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1165
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:391
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:707
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1057
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1186
 #: pro/src/includes/classes/gateways/stripe/stripe-sp-checkout-in.inc.php:195
 msgctxt "s2member-front"
 msgid "Please submit a card."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:417
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:727
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:414
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:730
 msgctxt "s2member-front"
 msgid "The payment could not be completed. Please try again or contact Support."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:475
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:419
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:735
+msgctxt "s2member-front"
+msgid "Your subscription payment could not be verified. Please reload this page or contact Support."
+msgstr ""
+
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:478
 msgctxt "s2member-front"
 msgid "<strong>Thank you.</strong> Your payment is still pending. Your access will be updated once payment is confirmed, usually within a few minutes, but it can take up to 24 hours. Please do not submit the form again; contact support if access is not updated after 24 hours."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:490
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:883
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:495
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:894
 msgctxt "s2member-front"
 msgid "<strong>Oops.</strong> A problem occurred while saving your pending payment details. Please contact Support for assistance."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:526
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:943
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:948
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:531
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:954
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:959
 msgctxt "s2member-front"
 msgid "<strong>Thank you.</strong> Your payment has been confirmed, but your account update is still processing. Access should be enabled shortly; please contact Support if it is not."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:548
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1098
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:562
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1119
 msgctxt "s2member-front"
 msgid "<strong>Thank you.</strong> Your account has been updated :-)"
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:858
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:867
 msgctxt "s2member-front"
 msgid "<strong>Thank you.</strong> Your account has been created, but your payment is still pending. Paid access will be enabled once payment is confirmed, usually within a few minutes, but it can take up to 24 hours. Please do not submit the form again; contact support if access is not enabled after 24 hours."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:901
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:912
 msgctxt "s2member-front"
 msgid "<strong>Oops.</strong> A problem occurred while resuming your payment. Please contact Support for assistance."
+msgstr ""
+
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1373
+msgctxt "s2member-front"
+msgid "Unable to save your payment checkout. Please contact Support."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:225
@@ -1953,33 +1969,33 @@ msgid "Stripe configuration error. Your Secret Stripe API Key is not yet configu
 msgstr ""
 
 #: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:357
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:485
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:478
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"ra\" attribute. The Regular Amount (when greater than 0.00), must be >= 0.50; i.e., the minimum amount that Stripe will charge is 0.50"
 msgstr ""
 
 #: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:360
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:488
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:481
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"ra\" attribute. The Regular Amount. Must be <= 999999.99."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:422
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:414
 msgctxt "s2member-admin"
-msgid "Invalid form configuration. Invalid \"tt, tp\" attributes. There is an Intial/Trial amount, and \"tt\" (Trial Term) attribute is \"Y\", and \"tp\" (Trial Period) > 2."
+msgid "Invalid form configuration. The Stripe Trial Period (tp, tt) must be a whole number of days, weeks, months or years and must not exceed 730 days."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:428
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:421
 msgctxt "s2member-admin"
-msgid "Invalid form configuration. Invalid \"ta\" attribute. The Trial Amount. When provided, must be >= 0.50."
+msgid "Invalid form configuration. Invalid \"ta\" attribute. The Trial Amount. When provided, must be 0.00 or >= 0.50."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:431
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:424
 msgctxt "s2member-admin"
 msgid "Invalid form configuration. Invalid \"ta\" attribute. The Trial Amount. When provided, must be <= 999999.99."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:656
+#: pro/src/includes/classes/gateways/stripe/stripe-responses.inc.php:649
 msgctxt "s2member-front"
 msgid "Unable to resume this checkout securely. Please reload the checkout page and try again."
 msgstr ""
@@ -1994,135 +2010,183 @@ msgctxt "s2member-front"
 msgid "<strong>Oops.</strong> No Customer|Subscr. ID. Please contact Support for assistance."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:615
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:627
 msgctxt "s2member-front"
 msgid "Error: <strong>prepaid</strong> cards not accepted at this time. Please use a different card and try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:856
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:912
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:898
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:907
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:999
 msgctxt "s2member-front"
 msgid "Card authentication does not match this checkout. Please reload and try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:868
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:917
 msgctxt "s2member-front"
 msgid "Card authentication is not complete for this checkout. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:870
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:919
 msgctxt "s2member-front"
 msgid "The card used for authentication does not match this checkout. Please reload and try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:873
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:922
 msgctxt "s2member-front"
 msgid "Stripe has not saved the authenticated card for this checkout. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:898
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:960
+msgctxt "s2member-front"
+msgid "Your card was declined. Please try again with a different card."
+msgstr ""
+
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:962
+msgctxt "s2member-front"
+msgid "Card authentication failed. Please try again with a different card."
+msgstr ""
+
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:963
+msgctxt "s2member-front"
+msgid "Card authentication could not be confirmed. Please return to checkout and try again."
+msgstr ""
+
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:985
 msgctxt "s2member-front"
 msgid "Unable to prepare card authentication. Please reload checkout and try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:900
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:987
 msgctxt "s2member-front"
 msgid "This card belongs to another Stripe customer."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:908
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:995
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1005
 msgctxt "s2member-front"
 msgid "Unable to prepare card authentication. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:916
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1011
 msgctxt "s2member-front"
 msgid "This checkout is awaiting authentication of a different card. Please finish or restart checkout."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:919
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1014
 msgctxt "s2member-front"
 msgid "Unable to update card authentication."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:922
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1017
 msgctxt "s2member-front"
 msgid "Unable to save card authentication for this checkout. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:928
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1023
 msgctxt "s2member-front"
 msgid "Card authentication did not complete. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:932
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1027
 msgctxt "s2member-front"
 msgid "Stripe did not attach the authenticated card to this customer. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:993
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1238
 msgctxt "s2member-front"
 msgid "Unable to prepare this subscription retry. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1508
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1550
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1251
+msgctxt "s2member-front"
+msgid "Unable to save the recovered Stripe checkout. Please contact Support."
+msgstr ""
+
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1266
+msgctxt "s2member-front"
+msgid "This checkout has a pending initial payment from an earlier version. Please contact Support before retrying."
+msgstr ""
+
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1937
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1998
 msgctxt "s2member-front"
 msgid "<strong>Thank you.</strong> Your payment has been confirmed and your account has been updated."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1829
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2283
 msgctxt "s2member-front"
 msgid "Error code: <code>%1$s</code>. %2$s."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1832
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2286
 msgctxt "s2member-front"
 msgid "Invalid parameters to Stripe; please contact the site owner."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1835
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2289
 msgctxt "s2member-front"
 msgid "Invalid Stripe API keys; please contact the site owner."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1838
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2292
 msgctxt "s2member-front"
 msgid "Network communication failure with Stripe; please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1841
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2295
 msgctxt "s2member-front"
 msgid "Stripe API error; please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1843
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2297
 msgctxt "s2member-front"
 msgid "Stripe error; please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2634
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3186
 msgctxt "s2member-front"
 msgid "Unable to prepare this payment retry. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2788
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2849
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3346
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3587
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3638
 msgctxt "s2member-front"
 msgid "Action required: 3D Secure authorization."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2793
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3351
 msgctxt "s2member-front"
 msgid "Please try again with a different card."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2808
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3366
 msgctxt "s2member-front"
 msgid "The payment method could not be confirmed. Stripe returned status: %s."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2868
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3563
+msgctxt "s2member-front"
+msgid "Your payment is being verified. Please wait and reload this page."
+msgstr ""
+
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3579
+msgctxt "s2member-front"
+msgid "Please wait while your payment is confirmed."
+msgstr ""
+
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3590
+msgctxt "s2member-front"
+msgid "Your payment is still processing."
+msgstr ""
+
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3591
+msgctxt "s2member-front"
+msgid "The payment has not been confirmed. Please try again with a card or contact Support."
+msgstr ""
+
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3657
 msgctxt "s2member-front"
 msgid "The payment could not be completed. Stripe returned status: %s."
 msgstr ""
@@ -2477,12 +2541,12 @@ msgstr ""
 #: pro/src/includes/separates/gateways/paypal/paypal.js:597
 #: pro/src/includes/separates/gateways/paypal/paypal.min.js:1
 #: src/includes/classes/sc-paypal-button-e.inc.php:83
-#: src/includes/classes/sc-paypal-button-in.inc.php:124
-#: src/includes/classes/sc-paypal-button-in.inc.php:157
-#: src/includes/classes/sc-paypal-button-in.inc.php:261
-#: src/includes/classes/sc-paypal-button-in.inc.php:293
+#: src/includes/classes/sc-paypal-button-in.inc.php:122
+#: src/includes/classes/sc-paypal-button-in.inc.php:155
+#: src/includes/classes/sc-paypal-button-in.inc.php:259
+#: src/includes/classes/sc-paypal-button-in.inc.php:291
 #: src/includes/classes/sc-paypal-button-in.inc.php:528
-#: src/includes/classes/sc-paypal-button-in.inc.php:764
+#: src/includes/classes/sc-paypal-button-in.inc.php:766
 #: src/includes/templates/buttons/paypal-ccaps-checkout-button.php:35
 #: src/includes/templates/buttons/paypal-checkout-button.php:47
 #: src/includes/templates/buttons/paypal-sp-checkout-button.php:35
@@ -2501,6 +2565,16 @@ msgstr ""
 #: pro/src/includes/separates/gateways/stripe/stripe.min.js:1
 msgctxt "s2member-front"
 msgid "No Billing Method; please try again."
+msgstr ""
+
+#: pro/src/includes/separates/gateways/stripe/stripe.js:816
+msgctxt "s2member-front"
+msgid "Card authentication was interrupted. Please try authenticating again."
+msgstr ""
+
+#: pro/src/includes/separates/gateways/stripe/stripe.js:818
+msgctxt "s2member-front"
+msgid "Retry card authentication"
 msgstr ""
 
 #: pro/src/includes/syscon.inc.php:362 src/includes/syscon.inc.php:764
@@ -5120,12 +5194,12 @@ msgctxt "s2member-front"
 msgid "<strong>Your Link Expired:</strong><br />Please contact Support if you need assistance."
 msgstr ""
 
-#: src/includes/classes/registrations.inc.php:302
+#: src/includes/classes/registrations.inc.php:304
 msgctxt "s2member-front"
 msgid "Please use an email address with a valid mail domain."
 msgstr ""
 
-#: src/includes/classes/registrations.inc.php:925
+#: src/includes/classes/registrations.inc.php:927
 msgctxt "s2member-front"
 msgid "s2Member security violation. You attempted to POST administrative variables that will NOT be trusted in a NON-administrative zone!"
 msgstr ""
@@ -5175,19 +5249,19 @@ msgctxt "s2member-front"
 msgid "—"
 msgstr ""
 
-#: src/includes/classes/sc-paypal-button-in.inc.php:134
-#: src/includes/classes/sc-paypal-button-in.inc.php:167
-#: src/includes/classes/sc-paypal-button-in.inc.php:211
-#: src/includes/classes/sc-paypal-button-in.inc.php:250
+#: src/includes/classes/sc-paypal-button-in.inc.php:132
+#: src/includes/classes/sc-paypal-button-in.inc.php:165
+#: src/includes/classes/sc-paypal-button-in.inc.php:209
+#: src/includes/classes/sc-paypal-button-in.inc.php:248
 msgctxt "paypal cancellation button label"
 msgid "Unsubscribe"
 msgstr ""
 
-#: src/includes/classes/sc-paypal-button-in.inc.php:226
+#: src/includes/classes/sc-paypal-button-in.inc.php:224
 msgid "Cancel your subscription now?"
 msgstr ""
 
-#: src/includes/classes/sc-paypal-button-in.inc.php:230
+#: src/includes/classes/sc-paypal-button-in.inc.php:228
 msgid "Subscription cancelled."
 msgstr ""
 
@@ -5426,115 +5500,115 @@ msgid_plural "about %s years"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/includes/classes/utils-time.inc.php:278
+#: src/includes/classes/utils-time.inc.php:283
 msgctxt "s2member-front"
 msgid "Daily"
 msgstr ""
 
-#: src/includes/classes/utils-time.inc.php:278
+#: src/includes/classes/utils-time.inc.php:283
 msgctxt "s2member-front"
 msgid "Weekly"
 msgstr ""
 
-#: src/includes/classes/utils-time.inc.php:278
+#: src/includes/classes/utils-time.inc.php:283
 msgctxt "s2member-front"
 msgid "Monthly"
 msgstr ""
 
-#: src/includes/classes/utils-time.inc.php:278
+#: src/includes/classes/utils-time.inc.php:283
 msgctxt "s2member-front"
 msgid "Yearly"
 msgstr ""
 
-#: src/includes/classes/utils-time.inc.php:278
-#: src/includes/classes/utils-time.inc.php:289
+#: src/includes/classes/utils-time.inc.php:283
+#: src/includes/classes/utils-time.inc.php:294
 msgctxt "s2member-front"
 msgid "Lifetime"
 msgstr ""
 
-#: src/includes/classes/utils-time.inc.php:282
+#: src/includes/classes/utils-time.inc.php:287
 msgctxt "s2member-front"
 msgid "Bi-Weekly"
 msgstr ""
 
-#: src/includes/classes/utils-time.inc.php:283
+#: src/includes/classes/utils-time.inc.php:288
 msgctxt "s2member-front"
 msgid "Bi-Monthly"
 msgstr ""
 
-#: src/includes/classes/utils-time.inc.php:284
+#: src/includes/classes/utils-time.inc.php:289
 msgctxt "s2member-front"
 msgid "Quarterly"
 msgstr ""
 
-#: src/includes/classes/utils-time.inc.php:285
+#: src/includes/classes/utils-time.inc.php:290
 msgctxt "s2member-front"
 msgid "Semi-Yearly"
 msgstr ""
 
-#: src/includes/classes/utils-time.inc.php:289
+#: src/includes/classes/utils-time.inc.php:294
 msgctxt "s2member-front"
 msgid "Day"
 msgstr ""
 
-#: src/includes/classes/utils-time.inc.php:289
+#: src/includes/classes/utils-time.inc.php:294
 msgctxt "s2member-front"
 msgid "Week"
 msgstr ""
 
-#: src/includes/classes/utils-time.inc.php:289
+#: src/includes/classes/utils-time.inc.php:294
 msgctxt "s2member-front"
 msgid "Month"
 msgstr ""
 
-#: src/includes/classes/utils-time.inc.php:289
+#: src/includes/classes/utils-time.inc.php:294
 msgctxt "s2member-front"
 msgid "Year"
 msgstr ""
 
-#: src/includes/classes/utils-time.inc.php:295
+#: src/includes/classes/utils-time.inc.php:300
 msgctxt "s2member-front"
 msgid "Days"
 msgstr ""
 
-#: src/includes/classes/utils-time.inc.php:295
+#: src/includes/classes/utils-time.inc.php:300
 msgctxt "s2member-front"
 msgid "Weeks"
 msgstr ""
 
-#: src/includes/classes/utils-time.inc.php:295
+#: src/includes/classes/utils-time.inc.php:300
 msgctxt "s2member-front"
 msgid "Months"
 msgstr ""
 
-#: src/includes/classes/utils-time.inc.php:295
+#: src/includes/classes/utils-time.inc.php:300
 msgctxt "s2member-front"
 msgid "Years"
 msgstr ""
 
-#: src/includes/classes/utils-time.inc.php:295
+#: src/includes/classes/utils-time.inc.php:300
 msgctxt "s2member-front"
 msgid "Lifetimes"
 msgstr ""
 
 #. translators: Each cycle ( i.e., `each day/week/month` or `every 2
 #. days/weeks/months`, etc. ). Cycles are translated elsewhere.
-#: src/includes/classes/utils-time.inc.php:332
-#: src/includes/classes/utils-time.inc.php:375
+#: src/includes/classes/utils-time.inc.php:337
+#: src/includes/classes/utils-time.inc.php:380
 msgctxt "s2member-front"
 msgid "each %2$s"
 msgid_plural "every %1$s %3$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/includes/classes/utils-time.inc.php:335
+#: src/includes/classes/utils-time.inc.php:340
 msgctxt "s2member-front"
 msgid "lifetime"
 msgstr ""
 
 #. translators: Membership cycle ( i.e., `1 day/week/month` or `2
 #. days/weeks/months`, etc. ). Most of this is translated elsewhere.
-#: src/includes/classes/utils-time.inc.php:339
+#: src/includes/classes/utils-time.inc.php:344
 msgctxt "s2member-front"
 msgid "%1$s %2$s"
 msgid_plural "%1$s %3$s"
@@ -5543,7 +5617,7 @@ msgstr[1] ""
 
 #. translators: Cycle ( i.e., `for 1 day/week/month` or `for 2
 #. days/weeks/months`, etc. ). Most of this is translated elsewhere.
-#: src/includes/classes/utils-time.inc.php:382
+#: src/includes/classes/utils-time.inc.php:387
 msgctxt "s2member-front"
 msgid "for %1$s %2$s"
 msgid_plural "for %1$s %3$s"
@@ -5624,217 +5698,225 @@ msgstr ""
 msgid "Copy the app's Client ID and Secret (REST API, not NVP) and paste them below."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:210
-msgid "Click “Save All Changes”."
-msgstr ""
-
 #: src/includes/menu-pages/paypal-ops.inc.php:211
-msgid "Click “Test Credentials” to verify the saved Client ID and Secret are correct."
+msgid "In the PayPal Account Details panel below, enter your PayPal Merchant ID or the email address of the merchant account associated with your REST app (Live or Sandbox). At least one is required to process subscription payment notifications."
 msgstr ""
 
 #: src/includes/menu-pages/paypal-ops.inc.php:212
-msgid "Click “Create/Update Webhook” to register your webhook URL with PayPal and populate the Webhook ID field."
+msgid "Click “Save All Changes”."
 msgstr ""
 
 #: src/includes/menu-pages/paypal-ops.inc.php:213
+msgid "Click “Test Credentials” to verify the saved Client ID and Secret are correct."
+msgstr ""
+
+#: src/includes/menu-pages/paypal-ops.inc.php:214
+msgid "Click “Create/Update Webhook” to register your webhook URL with PayPal and populate the Webhook ID field."
+msgstr ""
+
+#: src/includes/menu-pages/paypal-ops.inc.php:215
 msgid "Click “Test Webhook Endpoint” to check it."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:216
+#: src/includes/menu-pages/paypal-ops.inc.php:218
 msgid "Useful PayPal links"
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:218
+#: src/includes/menu-pages/paypal-ops.inc.php:220
 msgid "Webhooks overview (PayPal docs)"
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:219
+#: src/includes/menu-pages/paypal-ops.inc.php:221
 msgid "Webhooks simulator (connectivity testing)"
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:220
+#: src/includes/menu-pages/paypal-ops.inc.php:222
 msgid "Webhooks Events dashboard (view/re-deliver events)"
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:225
+#: src/includes/menu-pages/paypal-ops.inc.php:227
 msgid "Leave these fields blank to continue using your existing PayPal Standard and Express Checkout integrations."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:248
+#: src/includes/menu-pages/paypal-ops.inc.php:250
 msgid "Your WordPress Site URL/Home URL is currently not configured for HTTPS."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:261
+#: src/includes/menu-pages/paypal-ops.inc.php:263
 msgid "PayPal Checkout requires HTTPS (SSL)."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:262
+#: src/includes/menu-pages/paypal-ops.inc.php:264
 msgid "This site does not currently have a working HTTPS endpoint for this domain. PayPal Checkout is disabled here because webhooks cannot be delivered without HTTPS."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:285
+#: src/includes/menu-pages/paypal-ops.inc.php:287
 msgid "Disabled: PayPal Checkout requires HTTPS (SSL) for webhooks. Fix HTTPS for this domain, then enable PayPal Checkout."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:464
-#: src/includes/menu-pages/paypal-ops.inc.php:465
-#: src/includes/menu-pages/paypal-ops.inc.php:634
-#: src/includes/menu-pages/paypal-ops.inc.php:635
+#: src/includes/menu-pages/paypal-ops.inc.php:466
+#: src/includes/menu-pages/paypal-ops.inc.php:467
+#: src/includes/menu-pages/paypal-ops.inc.php:636
+#: src/includes/menu-pages/paypal-ops.inc.php:637
 msgid "Test Credentials"
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:465
-#: src/includes/menu-pages/paypal-ops.inc.php:500
-#: src/includes/menu-pages/paypal-ops.inc.php:514
+#: src/includes/menu-pages/paypal-ops.inc.php:467
+#: src/includes/menu-pages/paypal-ops.inc.php:502
+#: src/includes/menu-pages/paypal-ops.inc.php:516
 msgid "Save Live credentials first."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:468
+#: src/includes/menu-pages/paypal-ops.inc.php:470
 msgid "Verifies your Live Client ID/Secret by requesting an access token."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:488
+#: src/includes/menu-pages/paypal-ops.inc.php:490
 msgid "From your PayPal app webhook settings (Live)."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:496
 #: src/includes/menu-pages/paypal-ops.inc.php:498
 #: src/includes/menu-pages/paypal-ops.inc.php:500
-#: src/includes/menu-pages/paypal-ops.inc.php:666
+#: src/includes/menu-pages/paypal-ops.inc.php:502
 #: src/includes/menu-pages/paypal-ops.inc.php:668
 #: src/includes/menu-pages/paypal-ops.inc.php:670
+#: src/includes/menu-pages/paypal-ops.inc.php:672
 msgid "Create/Update Webhook"
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:498
-#: src/includes/menu-pages/paypal-ops.inc.php:512
-#: src/includes/menu-pages/paypal-ops.inc.php:668
-#: src/includes/menu-pages/paypal-ops.inc.php:682
+#: src/includes/menu-pages/paypal-ops.inc.php:500
+#: src/includes/menu-pages/paypal-ops.inc.php:514
+#: src/includes/menu-pages/paypal-ops.inc.php:670
+#: src/includes/menu-pages/paypal-ops.inc.php:684
 msgid "HTTPS required."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:503
-#: src/includes/menu-pages/paypal-ops.inc.php:673
+#: src/includes/menu-pages/paypal-ops.inc.php:505
+#: src/includes/menu-pages/paypal-ops.inc.php:675
 msgid "Registers or updates your webhook URL and required events with PayPal (HTTPS required)."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:503
-#: src/includes/menu-pages/paypal-ops.inc.php:673
+#: src/includes/menu-pages/paypal-ops.inc.php:505
+#: src/includes/menu-pages/paypal-ops.inc.php:675
 msgid "If your site URL changes, re-run Create/Update Webhook to update the callback URL at PayPal."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:510
 #: src/includes/menu-pages/paypal-ops.inc.php:512
 #: src/includes/menu-pages/paypal-ops.inc.php:514
 #: src/includes/menu-pages/paypal-ops.inc.php:516
-#: src/includes/menu-pages/paypal-ops.inc.php:680
+#: src/includes/menu-pages/paypal-ops.inc.php:518
 #: src/includes/menu-pages/paypal-ops.inc.php:682
 #: src/includes/menu-pages/paypal-ops.inc.php:684
 #: src/includes/menu-pages/paypal-ops.inc.php:686
+#: src/includes/menu-pages/paypal-ops.inc.php:688
 msgid "Test Webhook Endpoint"
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:516
+#: src/includes/menu-pages/paypal-ops.inc.php:518
 msgid "Set a Live Webhook ID first (or use Create/Update Webhook)."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:519
-#: src/includes/menu-pages/paypal-ops.inc.php:689
+#: src/includes/menu-pages/paypal-ops.inc.php:521
+#: src/includes/menu-pages/paypal-ops.inc.php:691
 msgid "Reachability-only check. Use real webhooks for end-to-end verification."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:520
-#: src/includes/menu-pages/paypal-ops.inc.php:690
+#: src/includes/menu-pages/paypal-ops.inc.php:522
+#: src/includes/menu-pages/paypal-ops.inc.php:692
 msgid "Test URL: "
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:528
-#: src/includes/menu-pages/paypal-ops.inc.php:698
+#: src/includes/menu-pages/paypal-ops.inc.php:530
+#: src/includes/menu-pages/paypal-ops.inc.php:700
 msgid "Webhook URL:"
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:529
-#: src/includes/menu-pages/paypal-ops.inc.php:699
+#: src/includes/menu-pages/paypal-ops.inc.php:531
+#: src/includes/menu-pages/paypal-ops.inc.php:701
 msgid "Note: PayPal requires an HTTPS (SSL) webhook URL."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:545
+#: src/includes/menu-pages/paypal-ops.inc.php:547
 msgid "Warning: Your WordPress Site URL/Home URL is currently not configured for HTTPS. PayPal may reject webhook creation and delivery until your site supports SSL and your Site URL uses https://."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:553
+#: src/includes/menu-pages/paypal-ops.inc.php:555
 msgid "Warning: Your HTTPS endpoint could not be reached from this server. This often indicates SSL/TLS or virtual-host configuration issues; PayPal webhooks may not be delivered successfully."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:555
+#: src/includes/menu-pages/paypal-ops.inc.php:557
 msgid "Warning: Your HTTPS endpoint appears to redirect to a hosting default page (cgi-sys/defaultwebpage.cgi). This suggests SSL/virtual-host configuration issues; PayPal webhooks may not be delivered successfully."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:557
+#: src/includes/menu-pages/paypal-ops.inc.php:559
 msgid "Warning: Server-side probe to your HTTPS endpoint returned HTTP %1$s. This can be caused by SSL/virtual-host configuration issues, but it can also be a false negative due to security rules that block loopback requests. Use the “Test Webhook Endpoint” link and PayPal's webhook simulator to confirm external reachability."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:561
-#: src/includes/menu-pages/paypal-ops.inc.php:702
+#: src/includes/menu-pages/paypal-ops.inc.php:563
+#: src/includes/menu-pages/paypal-ops.inc.php:704
 msgid "Required Events:"
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:563
-#: src/includes/menu-pages/paypal-ops.inc.php:704
+#: src/includes/menu-pages/paypal-ops.inc.php:565
+#: src/includes/menu-pages/paypal-ops.inc.php:706
 msgid "Tip: Use PayPal's Webhooks Events dashboard to view and re-deliver webhook events while testing."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:563
-#: src/includes/menu-pages/paypal-ops.inc.php:704
+#: src/includes/menu-pages/paypal-ops.inc.php:565
+#: src/includes/menu-pages/paypal-ops.inc.php:706
 msgid "Open Events Dashboard"
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:566
-#: src/includes/menu-pages/paypal-ops.inc.php:707
+#: src/includes/menu-pages/paypal-ops.inc.php:568
+#: src/includes/menu-pages/paypal-ops.inc.php:709
 msgid "Disabled: PayPal webhooks require a working HTTPS (SSL) endpoint on this domain."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:568
+#: src/includes/menu-pages/paypal-ops.inc.php:570
 msgid "Plan/Product Cache (Live)"
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:575
-#: src/includes/menu-pages/paypal-ops.inc.php:576
-#: src/includes/menu-pages/paypal-ops.inc.php:716
-#: src/includes/menu-pages/paypal-ops.inc.php:717
+#: src/includes/menu-pages/paypal-ops.inc.php:577
+#: src/includes/menu-pages/paypal-ops.inc.php:578
+#: src/includes/menu-pages/paypal-ops.inc.php:718
+#: src/includes/menu-pages/paypal-ops.inc.php:719
 msgid "Clear Plan/Product Cache"
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:576
-#: src/includes/menu-pages/paypal-ops.inc.php:717
+#: src/includes/menu-pages/paypal-ops.inc.php:578
+#: src/includes/menu-pages/paypal-ops.inc.php:719
 msgid "Cache is already empty."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:579
-#: src/includes/menu-pages/paypal-ops.inc.php:720
+#: src/includes/menu-pages/paypal-ops.inc.php:581
+#: src/includes/menu-pages/paypal-ops.inc.php:722
 msgid "Clears the local PayPal Checkout Product/Plan ID cache (used to avoid creating duplicates). Existing subscriptions are unaffected. Next checkout will create new Products/Plans as needed. Current cache: %1$s plan(s), %2$s product(s)."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:635
-#: src/includes/menu-pages/paypal-ops.inc.php:670
-#: src/includes/menu-pages/paypal-ops.inc.php:684
+#: src/includes/menu-pages/paypal-ops.inc.php:637
+#: src/includes/menu-pages/paypal-ops.inc.php:672
+#: src/includes/menu-pages/paypal-ops.inc.php:686
 msgid "Save Sandbox credentials first."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:638
+#: src/includes/menu-pages/paypal-ops.inc.php:640
 msgid "Verifies your Sandbox Client ID/Secret by requesting an access token."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:658
+#: src/includes/menu-pages/paypal-ops.inc.php:660
 msgid "From your PayPal app webhook settings (Sandbox)."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:686
+#: src/includes/menu-pages/paypal-ops.inc.php:688
 msgid "Set a Sandbox Webhook ID first (or use Create/Update Webhook)."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:709
+#: src/includes/menu-pages/paypal-ops.inc.php:711
 msgid "Plan/Product Cache (Sandbox)"
+msgstr ""
+
+#: src/includes/menu-pages/paypal-ops.inc.php:747
+msgid "These account details are also required for PayPal Checkout. Use the merchant account associated with your REST app, not the buyer account. Keep the configured merchant identity consistent so payment notification retries can be recognized. Keep any existing classic API credentials configured if you still use legacy PayPal integrations or manage existing legacy subscriptions."
 msgstr ""
 
 #: src/includes/s2member.js:83 src/includes/s2member.min.js:1

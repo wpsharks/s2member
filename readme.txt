@@ -3,9 +3,9 @@
 Plugin Name: s2Member Framework
 Plugin URI: https://s2member.com/
 Tags: membership, content restriction, paid subscriptions, members only, paid access
-Version: 261120
-Stable tag: 261120
-Tested up to: 7.2-RC2-65695
+Version: 261212
+Stable tag: 261212
+Tested up to: 7.3-alpha-66005
 Requires at least: 4.2
 Requires PHP: 5.6.2
 Tested up to PHP: 8.5.9
@@ -176,11 +176,65 @@ Please see: <http://s2member.com/r/translations/>
 
 == Upgrade Notice ==
 
-= v261120 =
+= v261212 =
 
 (SECURITY RELEASE) UPGRADE IMMEDIATELY.
 
 == Changelog ==
+
+= v261212 =
+
+- (Pro) **Improvement:** New Stripe subscriptions now follow actual calendar months and years instead of fixed 30-day and 365-day intervals, keeping recurring payments aligned with their intended billing dates and preventing gradual date drift. Existing subscriptions retain their original billing schedules.
+
+- (Pro) **Enhancement:** Stripe subscriptions now support paid and free introductory periods of up to 730 days, allowing site owners to create longer introductory offers, promotional memberships, and prepaid subscription periods.
+
+- (Pro) **Fix:** Stripe membership expiration dates now use the confirmed access period from paid invoices when available, instead of estimating it from the last payment date. This helps ensure that members receive the full period of access they paid for, even when they cancel their subscriptions early. The configured EOT grace time is still respected. Thanks to Carole for reporting this.
+
+- (Pro) **Fix:** Stripe subscriptions with a fixed number of installments could end prematurely when the final payment failed, preventing Stripe from retrying that payment. s2Member now allows outstanding installments to be recovered without extending membership beyond its originally scheduled expiration date, and helps prevent additional installments from being collected beyond the agreed number.
+
+- (Pro) **Fix:** In some Stripe subscription checkouts, customers could gain membership access after successfully authenticating their card, even if Stripe subsequently declined the initial payment. s2Member now verifies the subscription and its initial invoice before completing the signup or upgrade, ensuring that successful card authentication alone is not mistaken for successful payment. Thanks to SimArchitect for reporting this.
+
+- (Pro) **Fix:** Closed remaining Stripe subscription recovery cases where customers could encounter further checkout errors when trying another card after unsuccessful 3D Secure authentication or a declined payment. Improved checkout recovery and error messages, and added an option to retry interrupted card authentication, helping customers complete their purchases without starting over. Thanks to Jennifer for reporting this. See [thread #13826](https://f.wpsharks.com/t/13826/).
+
+- (Pro) **Improvement:** Streamlined Stripe subscription checkout to reduce unnecessary card authentication. For subscriptions requiring an initial payment, authentication now takes place as part of that payment in most cases, providing a smoother checkout experience while preserving compatibility with regional recurring-payment authorization requirements.
+
+- (Pro) **Improvement:** Stripe paid introductory charges are now created together with their corresponding subscriptions, reducing the risk of duplicate or incorrectly associated charges when checkout is interrupted or retried.
+
+- (Pro) **Improvement:** Modernized s2Member's Stripe integration, upgrading the Stripe PHP SDK from v7.4.0 to v19.4.2 and the Stripe API from 2019-10-08 to 2026-02-25.clover. Updated payment, subscription, invoice, webhook, and billing date handling to take advantage of the newer API while maintaining compatibility with existing subscriptions and webhook endpoint API versions.
+
+- (Pro) **Fix:** s2Member's Stripe integration could conflict with other WordPress plugins using different versions or configurations of the Stripe SDK. s2Member now uses its own isolated copy of the SDK, preventing these conflicts and allowing other Stripe integrations to operate independently.
+
+- (Pro) **Improvement:** Expanded Stripe webhook event handling to improve the tracking of paid subscription periods and the recovery of payments requiring additional authentication. The webhook configuration instructions have been updated, and a new admin notice reminds Stripe users to review their selected webhook events. If your Stripe webhook is configured to receive only selected events, please review the updated instructions and add any missing events.
+
+- (Pro) **Improvement:** Strengthened Stripe subscription cancellation safeguards by verifying that the subscription belongs to the expected Stripe customer before processing the cancellation.
+
+- (Pro) **Improvement:** Expanded Stripe API logging with SDK and API versions, request IDs, and more detailed payment failure and authentication information, making checkout problems easier to investigate. Consolidated Stripe checkout diagnostics into the Stripe API log and improved the concealment of sensitive credentials.
+
+- (Pro) **Enhancement:** The `rs` (Regular Start) shortcode attribute was limited to one regular billing period. It now allows longer initial periods beyond regular billing periods, subject to each gateway's supported limits: up to 730 days for Stripe and 365 days for PayPal and Authorize.Net.
+
+- (Pro) **Enhancement:** Improved automatic proration for calendar-based subscriptions using the `rs` (Regular Start) shortcode attribute. Refined the calculation and rounding of initial charges to provide more consistent pricing across months of different lengths, leap years, and other calendar edge cases.
+
+- (Pro) **Enhancement:** Stripe, Authorize.Net, and legacy PayPal Pro subscriptions using the `rs` (Regular Start) shortcode attribute now use the resolved calendar date when scheduling the first regular payment, rather than estimating the date from the duration of the introductory period. This improves billing date accuracy for memberships intended to renew on a particular date.
+
+- (Pro) **Fix:** When using the `rs` (Regular Start) shortcode attribute, monthly and yearly period calculations could be inaccurate around the end of a month. For example, 1 month after January 31 could be calculated as a date in March instead of the last day of February. These calculations now account correctly for different month lengths and leap years.
+
+- (Pro) **Fix:** Stripe Pro-Forms could incorrectly reject free introductory periods when the initial amount was expressed as `0.00`, including calendar-based offers using `sa="0"` (Starting Amount). Both representations of a zero initial amount are now accepted.
+
+- (Pro) **Fix:** PayPal and Authorize.Net Pro-Forms using the `rs` shortcode attribute could reject purchases when the calculated initial payment terms matched the regular payment terms. These valid calendar-based subscription configurations are now accepted.
+
+- (Framework & Pro) **Enhancement:** s2Member now retains the original calendar date shortcode attributes and their resolved payment terms with membership purchase information for supported Stripe, PayPal, Authorize.Net, and ClickBank purchases, making calendar-based offers easier to review and troubleshoot after purchase.
+
+- (Framework) **Fix:** PayPal Checkout links could become too long and fail on some servers or proxies, particularly for existing members with older subscription data. Checkout links are now substantially shorter while preserving all the information needed to process the intended purchase correctly. Thanks to SimArchitect for reporting this.
+
+- (Framework) **Fix:** PayPal Checkout Pro-Forms and cached payment notifications during member registration could still use the deprecated IPN proxy-key method, unnecessarily triggering an admin notice. These operations now use internal notification processing by default as part of the transition away from the legacy notification forwarding method. Thanks to Stephen for reporting this. See [thread #13838](https://f.wpsharks.com/t/13838/).
+
+- (Framework) **Fix:** The deprecated IPN proxy-key admin notice could remain visible or reappear even after an administrator had chosen whether to allow or block the legacy method. The notice now respects the saved preference and remains dismissed after an explicit choice has been made. Thanks to David for reporting this. See [thread #13838](https://f.wpsharks.com/t/13838/).
+
+- (Framework) **Fix:** Login attempts blocked by IP restrictions no longer increase the member's login counter or update their last-login time, ensuring more accurate login statistics and preventing login-based One-Time Offers from being skipped.
+
+- (Framework) **Fix:** Automatic asset-health checks could reload WordPress admin pages, interrupting work and discarding unsaved changes. These checks now run in the background without refreshing the page. The manual Recheck button retains its refresh behavior. Thanks to Matt for reporting this.
+
+- (Framework) **Fix:** Improved compatibility with PHP 5.6, where unexpected errors during PayPal Checkout notification processing and the processing of pending payments during member registration could interrupt s2Member's normal error recovery.
 
 = v261120 =
 
