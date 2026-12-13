@@ -183,6 +183,9 @@ add_action('wp_footer', 'c_ws_plugin__s2member_wp_footer::wp_footer_code');
 
 add_action('admin_init', 'c_ws_plugin__s2member_admin_lockouts::admin_lockout', 1);
 add_action('admin_init', 'c_ws_plugin__s2member_check_activation::check');
+//261213.0015 Reconcile configured webhooks after activation, not during activation or checkout.
+add_action('admin_init', 'c_ws_plugin__s2member_paypal_utilities::paypal_checkout_webhook_maybe_sync', 30);
+add_action('admin_notices', 'c_ws_plugin__s2member_paypal_utilities::paypal_checkout_webhook_sync_notice', 11);
 
 add_action('load-settings.php', 'c_ws_plugin__s2member_op_notices::multisite_ops_notice');
 add_action('load-options-general.php', 'c_ws_plugin__s2member_op_notices::general_ops_notice');

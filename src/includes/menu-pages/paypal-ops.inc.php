@@ -486,6 +486,12 @@ if(!class_exists("c_ws_plugin__s2member_menu_page_paypal_ops"))
 
 				echo '<tr>'."\n";
 				echo '<td>'."\n";
+				//261213.0015 One preference covers both PayPal environments.
+				echo '<input type="hidden" name="ws_plugin__s2member_paypal_checkout_webhook_auto_sync" value="0" />';
+				echo '<label><input type="checkbox" name="ws_plugin__s2member_paypal_checkout_webhook_auto_sync" value="1"'.checked(!empty($GLOBALS['WS_PLUGIN__']['s2member']['o']['paypal_checkout_webhook_auto_sync']), TRUE, FALSE).' /> Automatically maintain required webhook events (Live and Sandbox)</label><br /><br />'."\n";
+				$ppco_sync_state = c_ws_plugin__s2member_paypal_utilities::paypal_checkout_webhook_sync_state('live');
+				if(!empty($ppco_sync_state['checked']) && !empty($GLOBALS['WS_PLUGIN__']['s2member']['o']['paypal_checkout_webhook_id']))
+					echo '<p><strong>Webhook status:</strong> '.(!empty($ppco_sync_state['ok']) ? 'Last check successful' : 'Needs attention ('.esc_html(c_ws_plugin__s2member_utils_webhooks::reason($ppco_sync_state['reason'])).')').'</p>';
 				echo '<input type="text" autocomplete="off" name="ws_plugin__s2member_paypal_checkout_webhook_id" id="ws-plugin--s2member-paypal-checkout-webhook-id" value="'.format_to_edit($GLOBALS["WS_PLUGIN__"]["s2member"]["o"]["paypal_checkout_webhook_id"]).'" />'."\n";
 				echo '<br /><em>'.esc_html__('From your PayPal app webhook settings (Live).', 's2member').'</em><br />'."\n";
 
@@ -502,7 +508,7 @@ if(!class_exists("c_ws_plugin__s2member_menu_page_paypal_ops"))
 					echo '<span class="button button-primary" style="min-width:250px; text-align:center; color:#fff !important; opacity:0.50; cursor:default; pointer-events:none;" title="'.esc_attr__('Save Live credentials first.', 's2member').'">'.esc_html__('Create/Update Webhook', 's2member').'</span>'."\n";
 				echo '</th>'."\n";
 				echo '<td style="padding:0;">'."\n";
-				echo '<em>'.esc_html__('Registers or updates your webhook URL and required events with PayPal (HTTPS required).', 's2member').' '.esc_html__('If your site URL changes, re-run Create/Update Webhook to update the callback URL at PayPal.', 's2member').'</em>'."\n";
+				echo '<em>'.esc_html__('Creates a webhook or adds missing required events to the matching webhook (HTTPS required).', 's2member').' '.esc_html__('If your site URL changes, review the webhook URL in PayPal before re-running Create/Update Webhook.', 's2member').'</em>'."\n";
 				echo '</td>'."\n";
 				echo '</tr>'."\n";
 
@@ -560,7 +566,7 @@ if(!class_exists("c_ws_plugin__s2member_menu_page_paypal_ops"))
 				}
 
 				//260824.1727 Include payment, dispute, and subscription lifecycle events required by Checkout processing.
-				echo '<br /><br /><em>'.esc_html__('Required Events:', 's2member').'</em><br /><code>PAYMENT.SALE.COMPLETED</code> <code>PAYMENT.CAPTURE.COMPLETED</code> <code>PAYMENT.SALE.REFUNDED</code> <code>PAYMENT.CAPTURE.REFUNDED</code> <code>PAYMENT.SALE.REVERSED</code> <code>PAYMENT.CAPTURE.REVERSED</code> <code>CUSTOMER.DISPUTE.CREATED</code> <code>BILLING.SUBSCRIPTION.CREATED</code> <code>BILLING.SUBSCRIPTION.ACTIVATED</code> <code>BILLING.SUBSCRIPTION.RE-ACTIVATED</code> <code>BILLING.SUBSCRIPTION.UPDATED</code> <code>BILLING.SUBSCRIPTION.CANCELLED</code> <code>BILLING.SUBSCRIPTION.SUSPENDED</code> <code>BILLING.SUBSCRIPTION.EXPIRED</code> <code>BILLING.SUBSCRIPTION.PAYMENT.FAILED</code>'."\n";
+				echo '<br /><br /><em>'.esc_html__('Required Events:', 's2member').'</em><br /><code>'.implode('</code> <code>', array_map('esc_html', c_ws_plugin__s2member_paypal_utilities::paypal_checkout_webhook_event_names())).'</code>'."\n";
 
 				echo '<p style="margin:10px 0 0 0;"><em>'.esc_html__('Tip: Use PayPal\'s Webhooks Events dashboard to view and re-deliver webhook events while testing.', 's2member').' <a href="https://developer.paypal.com/api/rest/webhooks/events-dashboard/" target="_blank" rel="external">'.esc_html__('Open Events Dashboard', 's2member').'</a></em></p>'."\n";
 
@@ -656,6 +662,9 @@ if(!class_exists("c_ws_plugin__s2member_menu_page_paypal_ops"))
 
 				echo '<tr>'."\n";
 				echo '<td>'."\n";
+				$ppco_sync_state = c_ws_plugin__s2member_paypal_utilities::paypal_checkout_webhook_sync_state('sandbox');
+				if(!empty($ppco_sync_state['checked']) && !empty($GLOBALS['WS_PLUGIN__']['s2member']['o']['paypal_checkout_sandbox_webhook_id']))
+					echo '<p><strong>Webhook status:</strong> '.(!empty($ppco_sync_state['ok']) ? 'Last check successful' : 'Needs attention ('.esc_html(c_ws_plugin__s2member_utils_webhooks::reason($ppco_sync_state['reason'])).')').'</p>';
 				echo '<input type="text" autocomplete="off" name="ws_plugin__s2member_paypal_checkout_sandbox_webhook_id" id="ws-plugin--s2member-paypal-checkout-sandbox-webhook-id" value="'.format_to_edit($GLOBALS["WS_PLUGIN__"]["s2member"]["o"]["paypal_checkout_sandbox_webhook_id"]).'" />'."\n";
 				echo '<br /><em>'.esc_html__('From your PayPal app webhook settings (Sandbox).', 's2member').'</em><br />'."\n";
 
@@ -672,7 +681,7 @@ if(!class_exists("c_ws_plugin__s2member_menu_page_paypal_ops"))
 					echo '<span class="button button-primary" style="min-width:250px; text-align:center; color:#fff !important; opacity:0.50; cursor:default; pointer-events:none;" title="'.esc_attr__('Save Sandbox credentials first.', 's2member').'">'.esc_html__('Create/Update Webhook', 's2member').'</span>'."\n";
 				echo '</th>'."\n";
 				echo '<td style="padding:0;">'."\n";
-				echo '<em>'.esc_html__('Registers or updates your webhook URL and required events with PayPal (HTTPS required).', 's2member').' '.esc_html__('If your site URL changes, re-run Create/Update Webhook to update the callback URL at PayPal.', 's2member').'</em>'."\n";
+				echo '<em>'.esc_html__('Creates a webhook or adds missing required events to the matching webhook (HTTPS required).', 's2member').' '.esc_html__('If your site URL changes, review the webhook URL in PayPal before re-running Create/Update Webhook.', 's2member').'</em>'."\n";
 				echo '</td>'."\n";
 				echo '</tr>'."\n";
 
@@ -701,7 +710,7 @@ if(!class_exists("c_ws_plugin__s2member_menu_page_paypal_ops"))
 				echo '<br /><em class="ws-menu-page-hilite">'.esc_html__('Note: PayPal requires an HTTPS (SSL) webhook URL.', 's2member').'</em>'."\n";
 
 				//260824.1727 Include payment, dispute, and subscription lifecycle events required by Checkout processing.
-				echo '<br /><br /><em>'.esc_html__('Required Events:', 's2member').'</em><br /><code>PAYMENT.SALE.COMPLETED</code> <code>PAYMENT.CAPTURE.COMPLETED</code> <code>PAYMENT.SALE.REFUNDED</code> <code>PAYMENT.CAPTURE.REFUNDED</code> <code>PAYMENT.SALE.REVERSED</code> <code>PAYMENT.CAPTURE.REVERSED</code> <code>CUSTOMER.DISPUTE.CREATED</code> <code>BILLING.SUBSCRIPTION.CREATED</code> <code>BILLING.SUBSCRIPTION.ACTIVATED</code> <code>BILLING.SUBSCRIPTION.RE-ACTIVATED</code> <code>BILLING.SUBSCRIPTION.UPDATED</code> <code>BILLING.SUBSCRIPTION.CANCELLED</code> <code>BILLING.SUBSCRIPTION.SUSPENDED</code> <code>BILLING.SUBSCRIPTION.EXPIRED</code> <code>BILLING.SUBSCRIPTION.PAYMENT.FAILED</code>'."\n";
+				echo '<br /><br /><em>'.esc_html__('Required Events:', 's2member').'</em><br /><code>'.implode('</code> <code>', array_map('esc_html', c_ws_plugin__s2member_paypal_utilities::paypal_checkout_webhook_event_names())).'</code>'."\n";
 
 				echo '<p style="margin:10px 0 0 0;"><em>'.esc_html__('Tip: Use PayPal\'s Webhooks Events dashboard to view and re-deliver webhook events while testing.', 's2member').' <a href="https://developer.paypal.com/api/rest/webhooks/events-dashboard/" target="_blank" rel="external">'.esc_html__('Open Events Dashboard', 's2member').'</a></em></p>'."\n";
 

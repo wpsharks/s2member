@@ -260,6 +260,7 @@ if(!function_exists('ws_plugin__s2member_configure_options_and_their_defaults'))
 
 		//260106
 		$default_options['paypal_checkout_enable']               = '0';
+		$default_options['paypal_checkout_webhook_auto_sync']    = '1';
 		$default_options['paypal_checkout_sandbox']              = '0';
 		$default_options['paypal_checkout_client_id']            = '';
 		$default_options['paypal_checkout_client_secret']        = '';

@@ -4556,7 +4556,8 @@ if(!class_exists("c_ws_plugin__s2member_paypal_utilities"))
 				 * @since 260115
 				 *
 				 * @param string $env           'live' or 'sandbox'. Defaults to 'live'.
-				 * @param bool   $existing_only If true, update only a webhook whose ID is already stored; never create/adopt one.
+				 * @param bool   $existing_only If true, update only a stored ID; never create/adopt one.
+				 * @param bool   $automatic     If true, use the rate-limited automatic path.
 				 *
 				 * @return array Result array on success with keys:
 				 *               - id (string) webhook id
@@ -4564,189 +4565,145 @@ if(!class_exists("c_ws_plugin__s2member_paypal_utilities"))
 				 *               - env (string) 'live'|'sandbox'
 				 *              Empty array on failure.
 				 */
-				public static function paypal_checkout_webhook_upsert($env = '', $existing_only = false)
+				public static function paypal_checkout_webhook_upsert($env = '', $existing_only = false, $automatic = false)
 					{
 						$env = ($env === 'sandbox') ? 'sandbox' : 'live';
-
-						$orig_sandbox = self::paypal_checkout_is_sandbox();
+						if($automatic)
+							$existing_only = TRUE;
+						$original = $GLOBALS['WS_PLUGIN__']['s2member']['o']['paypal_checkout_sandbox'];
 						$GLOBALS['WS_PLUGIN__']['s2member']['o']['paypal_checkout_sandbox'] = ($env === 'sandbox') ? '1' : '0';
-
-						$url = add_query_arg('s2member_paypal_webhook', '1', home_url('/', 'https'));
-
-						$event_types = array();
-						foreach(self::paypal_checkout_webhook_event_names() as $name)
-							$event_types[] = array('name' => $name);
-
-						$existing_id = self::paypal_checkout_webhook_id();
-
-						if($existing_id)
+						try
 						{
-							$patch = array(
-								array('op' => 'replace', 'path' => '/url', 'value' => $url),
-								array('op' => 'replace', 'path' => '/event_types', 'value' => $event_types),
-							);
-							$r = self::paypal_checkout_api_request('PATCH', '/v1/notifications/webhooks/'.rawurlencode($existing_id), $patch);
-
-							if(!empty($r['code']) && (int)$r['code'] === 200)
+							$creds = self::paypal_checkout_creds();
+							$id = self::paypal_checkout_webhook_id();
+							$url = add_query_arg('s2member_paypal_webhook', '1', home_url('/', 'https'));
+							if(!$creds['client_id'] || !$creds['secret'] || ($existing_only && !$id))
+								return array();
+							$fingerprint = c_ws_plugin__s2member_utils_webhooks::fingerprint(self::paypal_checkout_webhook_event_names(), array($env, $creds, $url, $id));
+							$result = c_ws_plugin__s2member_utils_webhooks::sync('paypal_'.$env, $fingerprint, function() use ($id, $url, $existing_only, $env)
 							{
-								self::paypal_checkout_webhook_store_id($existing_id);
-
-								c_ws_plugin__s2member_utils_logs::log_entry('paypal-checkout', array(
-									'ppco'     => 'webhook',
-									'event'    => 'updated_webhook',
-									'env_setting' => $env,
-									'id'       => $existing_id,
-									'url'      => $url,
-									'code'     => (int)$r['code'],
-								));
-
-								$GLOBALS['WS_PLUGIN__']['s2member']['o']['paypal_checkout_sandbox'] = $orig_sandbox ? '1' : '0';
-								return array('id' => $existing_id, 'op' => 'updated', 'env' => $env);
-							}
-
-							//260205 PayPal may return 400 when there is no change; treat as success.
-							$no_change = false;
-							if(!empty($r['body']) && is_string($r['body']))
-							{
-								$d = json_decode($r['body'], true);
-								$no_change = !empty($d['name']) && $d['name'] === 'WEBHOOK_PATCH_REQUEST_NO_CHANGE';
-							}
-							if($no_change)
-							{
-								self::paypal_checkout_webhook_store_id($existing_id);
-
-								c_ws_plugin__s2member_utils_logs::log_entry('paypal-checkout', array(
-									'ppco'     => 'webhook',
-									'event'    => 'updated_webhook_no_change',
-									'env_setting' => $env,
-									'id'       => $existing_id,
-									'url'      => $url,
-									'code'     => !empty($r['code']) ? (int)$r['code'] : 0,
-								));
-
-								$GLOBALS['WS_PLUGIN__']['s2member']['o']['paypal_checkout_sandbox'] = $orig_sandbox ? '1' : '0';
-								return array('id' => $existing_id, 'op' => 'updated', 'env' => $env);
-							}
-
-							c_ws_plugin__s2member_utils_logs::log_entry('paypal-checkout', array(
-								'ppco'     => 'webhook',
-								'event'    => 'update_webhook_failed',
-								'env_setting' => $env,
-								'id'       => $existing_id,
-								'url'      => $url,
-								'code'     => !empty($r['code']) ? (int)$r['code'] : 0,
-								'message'  => !empty($r['message']) ? (string)$r['message'] : '',
-								'body'     => !empty($r['body']) ? (string)$r['body'] : '',
-							));
+								//261213.0015 Use credentials from the current app, not an access token cached before a credential change.
+								delete_transient($env === 'sandbox' ? 's2m_ppco_at_sandbox' : 's2m_ppco_at_live');
+								$result = self::paypal_checkout_webhook_reconcile($id, $url, !$existing_only);
+								if(!empty($result['ok']) && !empty($result['id']))
+									$result['fingerprint'] = c_ws_plugin__s2member_utils_webhooks::fingerprint(self::paypal_checkout_webhook_event_names(), array($env, self::paypal_checkout_creds(), $url, $result['id']));
+								return $result;
+							}, !$automatic);
+							if(empty($result['ok']))
+								return array();
+							return array('id' => $result['id'], 'op' => $result['op'], 'env' => $env);
 						}
+						finally { $GLOBALS['WS_PLUGIN__']['s2member']['o']['paypal_checkout_sandbox'] = $original; }
+					}
 
-						//260820.0313 Upgrade reconciliation must never create or adopt a webhook the site owner did not already store.
-						if($existing_only)
+				/** Reconcile a verified webhook; only an explicit administrator action can create or adopt one. */
+				protected static function paypal_checkout_webhook_reconcile($id, $url, $allow_create)
+					{
+						$required = self::paypal_checkout_webhook_event_names();
+						$op = 'updated';
+						if(!$id)
 						{
-							$GLOBALS['WS_PLUGIN__']['s2member']['o']['paypal_checkout_sandbox'] = $orig_sandbox ? '1' : '0';
-							return array();
-						}
-
-						$body = array(
-							'url'         => $url,
-							'event_types' => $event_types,
-						);
-						$r = self::paypal_checkout_api_request('POST', '/v1/notifications/webhooks', $body);
-
-						$id = '';
-						if(!empty($r['code']) && (int)$r['code'] === 201 && !empty($r['body']) && is_string($r['body']))
-						{
-							$data = json_decode($r['body'], true);
-							if(!empty($data['id']))
-								$id = (string)$data['id'];
-						}
-
-						$adopted_existing = false;
-
-						//260205 If URL already exists, lookup existing webhook by URL and adopt its ID.
-						if(!$id && !empty($r['code']) && (int)$r['code'] === 400 && !empty($r['body']) && is_string($r['body']))
-						{
-							$d = json_decode($r['body'], true);
-							if(!empty($d['name']) && $d['name'] === 'WEBHOOK_URL_ALREADY_EXISTS')
+							$r = self::paypal_checkout_api_request('GET', '/v1/notifications/webhooks');
+							$data = json_decode($r['body'], TRUE);
+							if((int)$r['code'] !== 200 || !isset($data['webhooks']) || !is_array($data['webhooks']))
+								return array('reason' => 'discovery_failed');
+							$matches = array();
+							foreach($data['webhooks'] as $wh)
+								if(isset($wh['url'], $wh['id']) && $wh['url'] === $url)
+									$matches[] = $wh['id'];
+							if(count($matches) > 1)
+								return array('reason' => 'ambiguous_endpoint');
+							if($matches)
 							{
-								$lr = self::paypal_checkout_api_request('GET', '/v1/notifications/webhooks');
-								if(!empty($lr['code']) && (int)$lr['code'] === 200 && !empty($lr['body']) && is_string($lr['body']))
-								{
-									$ld = json_decode($lr['body'], true);
-									if(!empty($ld['webhooks']) && is_array($ld['webhooks']))
-									{
-										foreach($ld['webhooks'] as $_wh)
-											if(!empty($_wh['url']) && (string)$_wh['url'] === $url && !empty($_wh['id']))
-											{
-												$id = (string)$_wh['id'];
-												$adopted_existing = true;
-												break;
-											}
-									}
-								}
+								$id = reset($matches);
+								$op = 'adopted';
+							}
+							else if($allow_create)
+							{
+								$r = self::paypal_checkout_api_request('POST', '/v1/notifications/webhooks', array('url' => $url, 'event_types' => array_map(function($name) { return array('name' => $name); }, $required)));
+								$data = json_decode($r['body'], TRUE);
+								if((int)$r['code'] !== 201 || empty($data['id']))
+									return array('reason' => 'create_failed');
+								$id = $data['id'];
+								$op = 'created';
 							}
 						}
-
-						//260820.0313 A same-app webhook found by this exact s2Member URL is safe to adopt, but first reconcile its required events.
-						if($id && $adopted_existing)
+						if(!$id || !is_string($id))
+							return array('reason' => 'missing_endpoint');
+						$path = '/v1/notifications/webhooks/'.rawurlencode($id);
+						$r = self::paypal_checkout_api_request('GET', $path);
+						$data = json_decode($r['body'], TRUE);
+						//261213.0015 Never redirect a stored webhook on another site (e.g. a cloned installation).
+						if((int)$r['code'] !== 200 || !isset($data['id'], $data['url'], $data['event_types']) || $data['id'] !== $id || $data['url'] !== $url || !is_array($data['event_types']))
+							return array('reason' => 'endpoint_mismatch');
+						$existing = array();
+						foreach($data['event_types'] as $event)
+							$existing[] = isset($event['name']) ? $event['name'] : NULL;
+						$events = c_ws_plugin__s2member_utils_webhooks::event_union($required, $existing);
+						if($events === FALSE)
+							return array('reason' => 'invalid_events');
+						if($events !== $existing)
 						{
-							$patch = array(
-								array('op' => 'replace', 'path' => '/url', 'value' => $url),
-								array('op' => 'replace', 'path' => '/event_types', 'value' => $event_types),
-							);
-							$ur = self::paypal_checkout_api_request('PATCH', '/v1/notifications/webhooks/'.rawurlencode($id), $patch);
-							$adopt_update_ok = (!empty($ur['code']) && (int)$ur['code'] === 200);
-
-							if(!$adopt_update_ok && !empty($ur['body']) && is_string($ur['body']))
-							{
-								$ud = json_decode($ur['body'], true);
-								$adopt_update_ok = !empty($ud['name']) && $ud['name'] === 'WEBHOOK_PATCH_REQUEST_NO_CHANGE';
-							}
-							if(!$adopt_update_ok)
-							{
-								c_ws_plugin__s2member_utils_logs::log_entry('paypal-checkout', array(
-									'ppco'     => 'webhook',
-									'event'    => 'update_adopted_webhook_failed',
-									'env_setting' => $env,
-									'id'       => $id,
-									'url'      => $url,
-									'code'     => !empty($ur['code']) ? (int)$ur['code'] : 0,
-									'message'  => !empty($ur['message']) ? (string)$ur['message'] : '',
-									'body'     => !empty($ur['body']) ? (string)$ur['body'] : '',
-								));
-								$id = '';
-							}
+							$r = self::paypal_checkout_api_request('PATCH', $path, array(array('op' => 'replace', 'path' => '/event_types', 'value' => array_map(function($name) { return array('name' => $name); }, $events))));
+							$patch_response = json_decode($r['body'], TRUE);
+							if((int)$r['code'] !== 200 && !((int)$r['code'] === 400 && isset($patch_response['name']) && $patch_response['name'] === 'WEBHOOK_PATCH_REQUEST_NO_CHANGE'))
+								return array('reason' => 'update_failed');
+							//261213.0015 Verify what PayPal actually saved before recording success.
+							$r = self::paypal_checkout_api_request('GET', $path);
+							$data = json_decode($r['body'], TRUE);
+							$saved = array();
+							if((int)$r['code'] !== 200 || !isset($data['id'], $data['url'], $data['event_types']) || $data['id'] !== $id || $data['url'] !== $url || !is_array($data['event_types']))
+								return array('reason' => 'verification_failed');
+							foreach($data['event_types'] as $event)
+								$saved[] = isset($event['name']) ? $event['name'] : NULL;
+							if(c_ws_plugin__s2member_utils_webhooks::event_union($events, $saved) !== $saved)
+								return array('reason' => 'verification_failed');
 						}
-
-						if($id)
-						{
+						//261213.0015 Avoid rewriting all saved options during routine health checks of an already stored ID.
+						if($id !== self::paypal_checkout_webhook_id())
 							self::paypal_checkout_webhook_store_id($id);
+						else
+							self::paypal_checkout_webhook_upgrade_notice_clear(self::paypal_checkout_is_sandbox() ? 'sandbox' : 'live');
+						return array('ok' => TRUE, 'id' => $id, 'op' => $op);
+					}
 
-							c_ws_plugin__s2member_utils_logs::log_entry('paypal-checkout', array(
-								'ppco'     => 'webhook',
-								'event'    => $adopted_existing ? 'adopted_webhook' : 'created_webhook',
-								'env_setting' => $env,
-								'id'       => $id,
-								'url'      => $url,
-								'code'     => $adopted_existing ? 200 : (int)$r['code'],
-							));
+				/** Return verification state only if it belongs to the current saved environment and endpoint. */
+				public static function paypal_checkout_webhook_sync_state($env)
+					{
+						$env = ($env === 'sandbox') ? 'sandbox' : 'live';
+						$o = $GLOBALS['WS_PLUGIN__']['s2member']['o'];
+						$prefix = $env === 'sandbox' ? 'paypal_checkout_sandbox_' : 'paypal_checkout_';
+						if(empty($o[$prefix.'client_id']) || empty($o[$prefix.'client_secret']) || empty($o[$prefix.'webhook_id']))
+							return array();
+						$url = add_query_arg('s2member_paypal_webhook', '1', home_url('/', 'https'));
+						$creds = array('client_id' => (string)$o[$prefix.'client_id'], 'secret' => (string)$o[$prefix.'client_secret']);
+						$fingerprint = c_ws_plugin__s2member_utils_webhooks::fingerprint(self::paypal_checkout_webhook_event_names(), array($env, $creds, $url, (string)$o[$prefix.'webhook_id']));
+						$state = c_ws_plugin__s2member_utils_webhooks::state('paypal_'.$env);
+						return !empty($state['fingerprint']) && $state['fingerprint'] === $fingerprint ? $state : array();
+					}
 
-							$GLOBALS['WS_PLUGIN__']['s2member']['o']['paypal_checkout_sandbox'] = $orig_sandbox ? '1' : '0';
-							return array('id' => $id, 'op' => $adopted_existing ? 'adopted' : 'created', 'env' => $env);
+				/** Automatically maintain configured PayPal webhooks in both environments. */
+				public static function paypal_checkout_webhook_maybe_sync()
+					{
+						if(!c_ws_plugin__s2member_utils_webhooks::admin_request() || empty($GLOBALS['WS_PLUGIN__']['s2member']['o']['paypal_checkout_webhook_auto_sync']))
+							return;
+						foreach(array('live', 'sandbox') as $env)
+							self::paypal_checkout_webhook_upsert($env, TRUE, TRUE);
+					}
+
+				/** Show an unresolved synchronization failure for a configured environment. */
+				public static function paypal_checkout_webhook_sync_notice()
+					{
+						if(!c_ws_plugin__s2member_utils_webhooks::admin_request() || empty($GLOBALS['WS_PLUGIN__']['s2member']['o']['paypal_checkout_webhook_auto_sync']))
+							return;
+						foreach(array('live', 'sandbox') as $env)
+						{
+							$o = $GLOBALS['WS_PLUGIN__']['s2member']['o'];
+							$prefix = $env === 'sandbox' ? 'paypal_checkout_sandbox_' : 'paypal_checkout_';
+							$state = self::paypal_checkout_webhook_sync_state($env);
+							if(!empty($o[$prefix.'client_id']) && !empty($o[$prefix.'client_secret']) && !empty($o[$prefix.'webhook_id']) && !empty($state['checked']) && empty($state['ok']))
+								c_ws_plugin__s2member_admin_notices::display_branded_notice('s2Member PayPal Checkout', 'Unable to verify or update the '.esc_html($env).' webhook ('.esc_html(c_ws_plugin__s2member_utils_webhooks::reason($state['reason'])).'). Please review <a href="'.esc_url(admin_url('admin.php?page=ws-plugin--s2member-paypal-ops&s2member-open-panel=paypal-checkout')).'">PayPal Options &gt; PayPal Checkout</a>.', FALSE);
 						}
-
-						c_ws_plugin__s2member_utils_logs::log_entry('paypal-checkout', array(
-							'ppco'     => 'webhook',
-							'event'    => 'create_webhook_failed',
-							'env_setting' => $env,
-							'url'      => $url,
-							'code'     => !empty($r['code']) ? (int)$r['code'] : 0,
-							'message'  => !empty($r['message']) ? (string)$r['message'] : '',
-							'body'     => !empty($r['body']) ? (string)$r['body'] : '',
-						));
-
-						$GLOBALS['WS_PLUGIN__']['s2member']['o']['paypal_checkout_sandbox'] = $orig_sandbox ? '1' : '0';
-						return array();
 					}
 
 				/**
