@@ -169,7 +169,8 @@ if (!class_exists ('c_ws_plugin__s2member_email_configs'))
 							// Reduces `"Name" <email>`, to just an email address *(for best cross-platform compatibility across various MTAs)*.
 							// Also works around bug in PHP versions prior to fix in 5.2.11. See bug report: <https://bugs.php.net/bug.php?id=28038>.
 							// Also supplements WordPress. WordPress currently does NOT support semicolon `;` delimitation, s2Member does.
-							$array['to'] = implode (',', c_ws_plugin__s2member_utils_strings::parse_emails ($array['to']));
+							//261217.0335 This hook also handles other plugins' mail. Preserve its list formatting and leave validation to their mail transport.
+							$array['to'] = implode (',', c_ws_plugin__s2member_utils_strings::parse_emails ($array['to'], FALSE));
 
 						return apply_filters('ws_plugin__s2member_after_email_filter', $array, get_defined_vars ());
 					}

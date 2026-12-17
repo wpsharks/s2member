@@ -474,10 +474,11 @@ if(!class_exists('c_ws_plugin__s2member_utils_strings'))
 		 * @since 111009
 		 *
 		 * @param string|array $value Input string or an array is also fine.
+		 * @param bool $validate 261217.0335 Validate s2Member recipients before sending. The site-wide mail filter only parses.
 		 *
 		 * @return array Array of parsed email addresses.
 		 */
-		public static function parse_emails($value = '')
+		public static function parse_emails($value = '', $validate = TRUE)
 		{
 			if(is_array($value)) /* Handles all types of arrays.
 				Note, we do NOT use ``array_map()`` here, because multiple args to ``array_map()`` causes a loss of string keys.
@@ -485,16 +486,17 @@ if(!class_exists('c_ws_plugin__s2member_utils_strings'))
 			{
 				$emails = array(); // Initialize array.
 				foreach($value as $v) // Loop through array.
-					$emails = array_merge($emails, c_ws_plugin__s2member_utils_strings::parse_emails($v));
+					$emails = array_merge($emails, c_ws_plugin__s2member_utils_strings::parse_emails($v, $validate));
 				return $emails; // Return array.
 			}
 			$delimiter = (strpos((string)$value, ';') !== FALSE) ? ';' : ',';
 			foreach(c_ws_plugin__s2member_utils_strings::trim_deep(preg_split('/'.preg_quote($delimiter, '/').'+/', (string)$value)) as $section)
 			{
 				if(preg_match('/\<(.+?)\>/', $section, $m) && strpos($m[1], '@') !== FALSE)
-					$emails[] = $m[1]; // Email inside <brackets>.
+					$section = $validate ? trim($m[1]) : $m[1];
 
-				else if(strpos($section, '@') !== FALSE)
+				//261217.0335 Check the final address after replacements and name removal. Keep other recipients in their original order.
+				if(strpos($section, '@') !== FALSE && (!$validate || is_email($section)))
 					$emails[] = $section;
 			}
 			return (!empty($emails)) ? $emails : array();
