@@ -1013,6 +1013,8 @@ if(!class_exists('c_ws_plugin__s2member_utils_strings'))
 				'subscr-modify-w-level-5-msg',
 				'subscr-modify-w-level-4-url',
 				'subscr-modify-w-level-3-msg',
+				'subscr-modify-w-level-2-sbj',
+				'subscr-modify-w-level-1-rec',
 				'subscr-or-rp-cancellation-w-level-2-msg',
 				'subscr-or-rp-cancellation-w-level-1-url',
 				'subscr-or-rp-eots-w-level-4-msg',
@@ -1029,31 +1031,35 @@ if(!class_exists('c_ws_plugin__s2member_utils_strings'))
 				'wa-ccaps-wo-level-6-msg',
 				'wa-ccaps-wo-level-5-url',
 				'wa-ccaps-wo-level-4-url',
+				'wa-ccaps-wo-level-3-msg',
+				'wa-ccaps-wo-level-2-sbj',
+				'wa-ccaps-wo-level-1-rec',
 			);
 
-			//261216.2337 The same message group also handles delayed Stripe signups. Only modification confirmations should include saved profile fields.
+			//261217.0056 Delayed Stripe signups share this handler. Keep their signup templates separate from member modifications.
 			if(isset($locals['notification_type']) && $locals['notification_type'] === 'modification')
-				$profile_groups[] = 'subscr-or-wa-w-level-3-msg';
-
-			if(in_array($group, $profile_groups, TRUE) && isset($locals['fields']) && is_array($locals['fields']))
 			{
-				foreach($locals['fields'] as $key => $value)
-				{
-					if(is_string($key) && !array_key_exists(strtolower($key), $values))
-					{
-						$values[strtolower($key)] = maybe_serialize($value);
-					}
-				}
+				$profile_groups[] = 'subscr-or-wa-w-level-3-msg';
+				$profile_groups[] = 'subscr-or-wa-w-level-2-sbj';
+				$profile_groups[] = 'subscr-or-wa-w-level-1-rec';
 			}
 
+			//261217.0056 paypal_template_values() already merged saved fields without overwriting built-in codes. Only authorize their names here.
 			if(in_array($group, $profile_groups, TRUE) && isset($locals['fields']) && is_array($locals['fields']))
 			{
-				foreach($locals['fields'] as $key => $unused)
+				$recipient = substr($group, -4) === '-rec';
+				foreach($locals['fields'] as $key => $value)
 				{
-					if(is_string($key))
-					{
-						$allowed[] = strtolower($key);
-					}
+					if(!is_string($key)) continue;
+					$key = strtolower($key);
+
+					//261217.0056 A profile value may supply a name or one address. Only the configured template may separate recipients or wrap an address.
+					if($recipient && (!is_scalar($value) || !isset($values[$key]) || (string)$values[$key] !== (string)$value
+					   || preg_match('/[\x00-\x1F\x7F,;<>]/', (string)$value)
+					   || (strpos((string)$value, '@') !== FALSE && !is_email(trim((string)$value)))))
+						continue;
+
+					$allowed[] = $key;
 				}
 			}
 
