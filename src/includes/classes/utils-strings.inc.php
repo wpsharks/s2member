@@ -1053,10 +1053,8 @@ if(!class_exists('c_ws_plugin__s2member_utils_strings'))
 					if(!is_string($key)) continue;
 					$key = strtolower($key);
 
-					//261217.0056 A profile value may supply a name or one address. Only the configured template may separate recipients or wrap an address.
-					if($recipient && (!is_scalar($value) || !isset($values[$key]) || (string)$values[$key] !== (string)$value
-					   || preg_match('/[\x00-\x1F\x7F,;<>]/', (string)$value)
-					   || (strpos((string)$value, '@') !== FALSE && !is_email(trim((string)$value)))))
+					//261217.0126 Check the original field before serialization and authorize only its own mapped value.
+					if($recipient && (!self::valid_email_recipient_field($value) || !isset($values[$key]) || (string)$values[$key] !== (string)$value))
 						continue;
 
 					$allowed[] = $key;
@@ -1067,6 +1065,13 @@ if(!class_exists('c_ws_plugin__s2member_utils_strings'))
 			foreach(explode('|', isset($paypal['custom']) ? (string)$paypal['custom'] : '') as $i => $unused)
 				$allowed[] = 'cv'.$i;
 			return array_intersect_key($values, array_fill_keys($allowed, TRUE));
+		}
+
+		//261217.0126 A profile field can supply a name or one address. The template controls separators and address brackets.
+		public static function valid_email_recipient_field($value)
+		{
+			return is_scalar($value) && !preg_match('/[\x00-\x1F\x7F,;<>]/', (string)$value)
+				&& (strpos((string)$value, '@') === FALSE || is_email(trim((string)$value)));
 		}
 
 		/**

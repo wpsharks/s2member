@@ -355,18 +355,23 @@ if (!class_exists ('c_ws_plugin__s2member_email_configs'))
 											}
 										}
 
-										//261117.1457 Build the same trusted token map for admin recipients, subject and body.
-										$email_values = c_ws_plugin__s2member_utils_strings::member_notification_values(array(
+										//261217.0126 Preserve all profile data in the content. Limit only the fields used to address the admin notice.
+										$admin_values = array(
 											'wp_login_url' => wp_login_url(), 'role' => $role, 'label' => $label,
 											'level' => $level, 'ccaps' => $ccaps,
 											'user_first_name' => $user->first_name, 'user_last_name' => $user->last_name,
 											'user_full_name' => $user_full_name, 'user_email' => $user->user_email,
 											'user_login' => $user->user_login, 'user_pass' => $user_pass,
 											'user_ip' => $user_ip, 'user_id' => $user_id,
-									), $custom, $fields);
+										);
+										$email_values = c_ws_plugin__s2member_utils_strings::member_notification_values($admin_values, $custom, $fields);
+										$recipient_fields = array();
+										foreach((array)$fields as $field_key => $field_value)
+											$recipient_fields[$field_key] = c_ws_plugin__s2member_utils_strings::valid_email_recipient_field($field_value) ? $field_value : '';
+										$recipient_values = c_ws_plugin__s2member_utils_strings::member_notification_values($admin_values, $custom, $recipient_fields);
 										$email_html = !empty($GLOBALS['WS_PLUGIN__']['s2member']['o']['html_emails_enabled']);
 										$rec = trim(c_ws_plugin__s2member_utils_strings::fill_paypal_template_once(
-											$GLOBALS['WS_PLUGIN__']['s2member']['o']['new_user_admin_email_recipients'], $email_values, 'recipient'));
+											$GLOBALS['WS_PLUGIN__']['s2member']['o']['new_user_admin_email_recipients'], $recipient_values, 'recipient'));
 										$sbj = trim(c_ws_plugin__s2member_utils_strings::fill_paypal_template_once(
 											$GLOBALS['WS_PLUGIN__']['s2member']['o']['new_user_admin_email_subject'], $email_values, 'subject'));
 										$msg = trim(c_ws_plugin__s2member_utils_strings::fill_paypal_template_once(
