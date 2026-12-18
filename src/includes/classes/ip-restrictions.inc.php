@@ -191,9 +191,7 @@ if(!class_exists("c_ws_plugin__s2member_ip_restrictions"))
          * @since 3.5
          *
          * @param string $restriction Unique IP Restriction name/identifier. Such as a Username, or a unique access code.
-         * @return bool Always returns a `true` value.
-         *
-         * @todo Make return value conditional, based on success.
+         * @return bool Whether both database deletions succeeded (filterable).
          */
         public static function delete_reset_specific_ip_restrictions($restriction = FALSE)
         {
@@ -205,12 +203,15 @@ if(!class_exists("c_ws_plugin__s2member_ip_restrictions"))
             $transient_entries = $prefix.md5("s2member_ip_restrictions_".(string)$restriction."_entries");
             $transient_security_breach = $prefix.md5("s2member_ip_restrictions_".(string)$restriction."_security_breach");
 
-            $wpdb->query("DELETE FROM `".$wpdb->options."` WHERE `option_name` LIKE '%".esc_sql(c_ws_plugin__s2member_utils_strings::like_escape($transient_entries))."'");
-            $wpdb->query("DELETE FROM `".$wpdb->options."` WHERE `option_name` LIKE '%".esc_sql(c_ws_plugin__s2member_utils_strings::like_escape($transient_security_breach))."'");
+            $first_result = $wpdb->query("DELETE FROM `".$wpdb->options."` WHERE `option_name` LIKE '%".esc_sql(c_ws_plugin__s2member_utils_strings::like_escape($transient_entries))."'");
+            $second_result = $wpdb->query("DELETE FROM `".$wpdb->options."` WHERE `option_name` LIKE '%".esc_sql(c_ws_plugin__s2member_utils_strings::like_escape($transient_security_breach))."'");
+
+            //261218.0648 Zero affected rows is a successful reset; only FALSE indicates a database failure.
+            $success = ($first_result !== FALSE && $second_result !== FALSE);
 
             do_action("ws_plugin__s2member_after_delete_reset_specific_ip_restrictions", get_defined_vars());
 
-            return apply_filters("ws_plugin__s2member_delete_reset_specific_ip_restrictions", true, get_defined_vars());
+            return apply_filters("ws_plugin__s2member_delete_reset_specific_ip_restrictions", $success, get_defined_vars());
         }
         /**
          * Resets/deletes specific IP Restrictions via AJAX.
@@ -251,9 +252,7 @@ if(!class_exists("c_ws_plugin__s2member_ip_restrictions"))
          * @package s2Member\IP_Restrictions
          * @since 3.5
          *
-         * @return bool Always returns a `true` value.
-         *
-         * @todo Make return value conditional, based on success.
+         * @return bool Whether both database deletions succeeded (filterable).
          */
         public static function delete_reset_all_ip_restrictions()
         {
@@ -261,12 +260,15 @@ if(!class_exists("c_ws_plugin__s2member_ip_restrictions"))
 
             do_action("ws_plugin__s2member_before_delete_reset_all_ip_restrictions", get_defined_vars());
 
-            $wpdb->query("DELETE FROM `".$wpdb->options."` WHERE `option_name` LIKE '".esc_sql(c_ws_plugin__s2member_utils_strings::like_escape("_transient_s2m_ipr_"))."%'");
-            $wpdb->query("DELETE FROM `".$wpdb->options."` WHERE `option_name` LIKE '".esc_sql(c_ws_plugin__s2member_utils_strings::like_escape("_transient_timeout_s2m_ipr_"))."%'");
+            $first_result = $wpdb->query("DELETE FROM `".$wpdb->options."` WHERE `option_name` LIKE '".esc_sql(c_ws_plugin__s2member_utils_strings::like_escape("_transient_s2m_ipr_"))."%'");
+            $second_result = $wpdb->query("DELETE FROM `".$wpdb->options."` WHERE `option_name` LIKE '".esc_sql(c_ws_plugin__s2member_utils_strings::like_escape("_transient_timeout_s2m_ipr_"))."%'");
+
+            //261218.0648 Zero affected rows is a successful reset; only FALSE indicates a database failure.
+            $success = ($first_result !== FALSE && $second_result !== FALSE);
 
             do_action("ws_plugin__s2member_after_delete_reset_all_ip_restrictions", get_defined_vars());
 
-            return apply_filters("ws_plugin__s2member_delete_reset_all_ip_restrictions", true, get_defined_vars());
+            return apply_filters("ws_plugin__s2member_delete_reset_all_ip_restrictions", $success, get_defined_vars());
         }
         /**
          * Resets/deletes all IP Restrictions via AJAX.
