@@ -585,8 +585,8 @@ if(!class_exists('c_ws_plugin__s2member_utils_users'))
 			return $unknown;
 		}
 
-		//261217.0553 An exhausted billing schedule says nothing about when the last successful payment stops covering access.
-		// Use only the active Classic profile's own payment and term when local terms are missing. Notify adds grace once.
+		//261220.2131 Recover the last confirmed paid term even after PayPal has marked a Classic profile cancelled.
+		// The caller adds grace once. Do not infer a period from missing billing terms.
 		private static function paypal_last_paid_term_end($profile, $now)
 		{
 			if(empty($profile['LASTPAYMENTDATE']) || empty($profile['BILLINGPERIOD']) || empty($profile['BILLINGFREQUENCY'])
@@ -618,9 +618,13 @@ if(!class_exists('c_ws_plugin__s2member_utils_users'))
 			}
 
 			//261217.0553 A late payment must not extend access beyond an earlier scheduled boundary.
-			if(!empty($profile['NEXTBILLINGDATE']))
-				$end = min($end, (int)strtotime($profile['NEXTBILLINGDATE']));
-			return $end > $now ? $end : 0;
+			//261220.2256 Invalid next-billing dates cannot erase a confirmed paid interval.
+			if(!empty($profile['NEXTBILLINGDATE']) && ($next_billing = strtotime($profile['NEXTBILLINGDATE'])) !== FALSE)
+				{
+					if($next_billing <= $start) return 0; // Conflicting profile dates are not reliable evidence.
+					$end = min($end, $next_billing);
+				}
+			return $end;
 		}
 
 		/**
@@ -829,6 +833,13 @@ if(!class_exists('c_ws_plugin__s2member_utils_users'))
 
 										if(preg_match('/^(?:Pending|PendingProfile)$/i', $api_response['STATUS']))
 											return array_merge($empty_response, array('debug' => 'No fixed EOT, and the PayPal Pro API says the subscription for this user is currently pending changes. Unable to determine at this moment. Please try again in 15 minutes.'));
+
+										//261220.2131 A cancellation IPN can arrive after the Classic profile status changes.
+										// Use its confirmed last payment and billing interval before treating the status as unresolved.
+										if($paypal_cancel && ($paid_through = self::paypal_last_paid_term_end($api_response, $now)))
+											return array('type' => 'paid_through', 'time' => $paid_through,
+											'tense' => $paid_through <= $now ? 'past' : 'future',
+											'debug' => 'Classic PayPal profile last confirmed payment + API billing interval (status: '.(string)$api_response['STATUS'].').');
 
 										if(!preg_match('/^(?:Active|ActiveProfile)$/i', $api_response['STATUS']))
 											{

@@ -75,7 +75,7 @@ if (!class_exists ("c_ws_plugin__s2member_paypal_notify_in_subscr_or_rp_cancella
 
 								$paypal["period3"] = (!empty($paypal["period3"])) ? $paypal["period3"] : c_ws_plugin__s2member_paypal_utilities::paypal_pro_period3 ($paypal, FALSE);
 								$paypal["period3"] = (!empty($paypal["period3"])) ? $paypal["period3"] : (isset ($ipn_signup_vars["period3"]) ? $ipn_signup_vars["period3"] : "");
-								$paypal["period3"] = (!empty($paypal["period3"])) ? $paypal["period3"] : "1 D";
+								//261220.2131 Unknown billing terms are not evidence of a one-day subscription.
 
 								$paypal["item_number"] = (!empty($paypal["item_number"]) && preg_match ($GLOBALS["WS_PLUGIN__"]["s2member"]["c"]["membership_item_number_w_level_regex"], $paypal["item_number"])) ? $paypal["item_number"] : c_ws_plugin__s2member_paypal_utilities::paypal_pro_item_number ($paypal);
 								$paypal["item_number"] = (!empty($paypal["item_number"]) && preg_match ($GLOBALS["WS_PLUGIN__"]["s2member"]["c"]["membership_item_number_w_level_regex"], $paypal["item_number"])) ? $paypal["item_number"] : (isset ($ipn_signup_vars["item_number"]) ? $ipn_signup_vars["item_number"] : "");
@@ -125,17 +125,54 @@ if (!class_exists ("c_ws_plugin__s2member_paypal_notify_in_subscr_or_rp_cancella
 
 																//261206.0755 Use confirmed Stripe subscription coverage, not an estimate from the last payment date. Preserve PPCO and legacy fallbacks.
 																$subscr_access_through = c_ws_plugin__s2member_utils_users::stripe_notification_access_through($user_id, $paypal);
-																$auto_eot_time = ($proxy_user_id && $proxy_next_billing_time)
-																	? $proxy_next_billing_time
-																	: c_ws_plugin__s2member_utils_time::auto_eot_time ($user_id, $paypal["period1"], $paypal["period3"], '', 0, 0, $subscr_access_through);
+																			//261220.2256 Resolve a verified paid-through boundary; never turn missing evidence into an immediate demotion.
+													$eot_method = 'unresolved';
+													$eot_api_debug = '';
+													$auto_eot_time = 0;
+													$now = time();
+													if($proxy_user_id && $proxy_next_billing_time > $now)
+														{ $auto_eot_time = (int)$proxy_next_billing_time; $eot_method = 'proxy_confirmed_boundary'; }
+													else if($subscr_access_through > 0)
+														{ if($subscr_access_through > $now) { $auto_eot_time = c_ws_plugin__s2member_utils_time::auto_eot_time($user_id, '', '', '', 0, 0, $subscr_access_through); $eot_method = 'stripe_confirmed_coverage'; } }
+													else
+													{
+													if(!$stripe_finite_eot && (!$proxy_user_id || !$proxy_next_billing_time))
+															{
+														//261220.2256 A next renewal alone is not proof of a settled payment; require paid-through evidence.
+														$eot_api = c_ws_plugin__s2member_utils_users::get_user_eot($user_id, TRUE, 'next', (string)$paypal['subscr_id']);
+														$eot_api_debug = isset($eot_api['debug']) ? (string)$eot_api['debug'] : '';
+														if(!empty($eot_api['time']) && isset($eot_api['type']) && $eot_api['type'] === 'paid_through' && (int)$eot_api['time'] > $now)
+															{
+																	$eot_grace_time = (int)apply_filters('ws_plugin__s2member_eot_grace_time', (int)$GLOBALS['WS_PLUGIN__']['s2member']['o']['eot_grace_time']);
+															$auto_eot_time = (int)$eot_api['time'] + max(0, $eot_grace_time);
+															$eot_method = 'paypal_api_paid_through';
+															}
+														else if(!empty($paypal['period3']) && preg_match('/^[1-9][0-9]* [DWMY]$/i', trim((string)$paypal['period3']))
+																&& (int)get_user_option('s2member_last_payment_time', $user_id) > 0)
+														{
+															$estimated = c_ws_plugin__s2member_utils_time::auto_eot_time($user_id, $paypal['period1'], $paypal['period3']);
+															if($estimated > $now) { $auto_eot_time = $estimated; $eot_method = 'local_known_period'; }
+														}
+													}
 
-																//261206.1240 Never extend a fixed installment cutoff when the subscription is canceled. Retain its provenance until it is shortened or processed.
-																if($stripe_finite_eot) $auto_eot_time = min($auto_eot_time, $stripe_finite_eot);
-																update_user_option ($user_id, "s2member_auto_eot_time", $auto_eot_time); // s2Member follows-up later.
-																if($stripe_finite_eot && $auto_eot_time < $stripe_finite_eot)
-																	delete_user_option($user_id, 's2member_auto_eot_details');
+													}
 
-																$paypal["s2member_log"][] = "Auto-EOT Time for this account: " . date ("D M j, Y g:i a T", $auto_eot_time);
+													//261220.2256 A finite Stripe cutoff is a ceiling, not standalone evidence of paid coverage.
+													if($auto_eot_time > 0 && $stripe_finite_eot > 0)
+														$auto_eot_time = min($auto_eot_time, $stripe_finite_eot);
+															if($auto_eot_time > 0)
+														{
+														update_user_option($user_id, 's2member_auto_eot_time', $auto_eot_time);
+														if($stripe_finite_eot && $auto_eot_time < $stripe_finite_eot)
+														delete_user_option($user_id, 's2member_auto_eot_details');
+														$eot_details = get_user_option('s2member_auto_eot_details', $user_id);
+													if(!is_array($eot_details) || (int)(isset($eot_details['time']) ? $eot_details['time'] : 0) !== (int)$auto_eot_time)
+															$eot_details = array('time' => (int)$auto_eot_time, 'source' => 'paypal_cancellation', 'updated_at' => time());
+													$eot_details['calculation'] = array('method' => $eot_method, 'period3' => (string)$paypal['period3'], 'last_payment_time' => (int)get_user_option('s2member_last_payment_time', $user_id), 'api_debug' => $eot_api_debug);
+													update_user_option($user_id, 's2member_auto_eot_details', $eot_details);
+														$paypal['s2member_log'][] = 'Cancellation EOT assigned: user_id='.$user_id.'; method='.$eot_method.'; period3='.(string)$paypal['period3'].'; eot_utc='.gmdate('c', $auto_eot_time).'; api='.$eot_api_debug;
+													}
+													else $paypal['s2member_log'][] = 'Cancellation EOT unresolved: user_id='.$user_id.'; no EOT assigned; period3='.(string)$paypal['period3'].'; api='.$eot_api_debug;
 
 																foreach(array_keys(get_defined_vars())as$__v)$__refs[$__v]=&$$__v;
 																do_action("ws_plugin__s2member_during_paypal_notify_during_subscr_cancel", get_defined_vars ());
