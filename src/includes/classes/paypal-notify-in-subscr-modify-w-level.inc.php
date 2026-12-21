@@ -116,6 +116,7 @@ if(!class_exists('c_ws_plugin__s2member_paypal_notify_in_subscr_modify_w_level')
 
 							update_user_option($user_id, 's2member_subscr_gateway', $paypal['subscr_gateway']);
 							update_user_option($user_id, 's2member_subscr_id', $paypal['subscr_id']);
+							c_ws_plugin__s2member_utils_users::clear_superseded_user_eot_reviews($user_id, (string)$paypal['subscr_gateway'], (string)$paypal['subscr_id']); //261221.0800 Replacement subscriptions supersede unresolved reviews for the previous ID.
 							update_user_option($user_id, 's2member_subscr_baid', $paypal['subscr_baid']);
 							update_user_option($user_id, 's2member_subscr_cid', $paypal['subscr_cid']);
 

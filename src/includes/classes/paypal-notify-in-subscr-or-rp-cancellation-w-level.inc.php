@@ -141,7 +141,7 @@ if (!class_exists ("c_ws_plugin__s2member_paypal_notify_in_subscr_or_rp_cancella
 														//261220.2256 A next renewal alone is not proof of a settled payment; require paid-through evidence.
 														$eot_api = c_ws_plugin__s2member_utils_users::get_user_eot($user_id, TRUE, 'next', (string)$paypal['subscr_id']);
 														$eot_api_debug = isset($eot_api['debug']) ? (string)$eot_api['debug'] : '';
-														if(!empty($eot_api['time']) && isset($eot_api['type']) && $eot_api['type'] === 'paid_through' && (int)$eot_api['time'] > $now)
+														if(!empty($eot_api['time']) && isset($eot_api['type']) && $eot_api['type'] === 'paid_through' && (int)$eot_api['time'] > 0)
 															{
 																	$eot_grace_time = (int)apply_filters('ws_plugin__s2member_eot_grace_time', (int)$GLOBALS['WS_PLUGIN__']['s2member']['o']['eot_grace_time']);
 															$auto_eot_time = (int)$eot_api['time'] + max(0, $eot_grace_time);
@@ -168,11 +168,22 @@ if (!class_exists ("c_ws_plugin__s2member_paypal_notify_in_subscr_or_rp_cancella
 														$eot_details = get_user_option('s2member_auto_eot_details', $user_id);
 													if(!is_array($eot_details) || (int)(isset($eot_details['time']) ? $eot_details['time'] : 0) !== (int)$auto_eot_time)
 															$eot_details = array('time' => (int)$auto_eot_time, 'source' => 'paypal_cancellation', 'updated_at' => time());
-													$eot_details['calculation'] = array('method' => $eot_method, 'period3' => (string)$paypal['period3'], 'last_payment_time' => (int)get_user_option('s2member_last_payment_time', $user_id), 'api_debug' => $eot_api_debug);
+													$eot_details['calculation'] = array('gateway' => (string)$paypal['subscr_gateway'], 'subscr_id' => (string)$paypal['subscr_id'], 'method' => $eot_method, 'period3' => (string)$paypal['period3'], 'last_payment_time' => (int)get_user_option('s2member_last_payment_time', $user_id), 'api_debug' => $eot_api_debug);
 													update_user_option($user_id, 's2member_auto_eot_details', $eot_details);
+													c_ws_plugin__s2member_utils_users::clear_user_eot_review($user_id, (string)$paypal['subscr_gateway'], (string)$paypal['subscr_id']);
 														$paypal['s2member_log'][] = 'Cancellation EOT assigned: user_id='.$user_id.'; method='.$eot_method.'; period3='.(string)$paypal['period3'].'; eot_utc='.gmdate('c', $auto_eot_time).'; api='.$eot_api_debug;
 													}
-													else $paypal['s2member_log'][] = 'Cancellation EOT unresolved: user_id='.$user_id.'; no EOT assigned; period3='.(string)$paypal['period3'].'; api='.$eot_api_debug;
+													else
+													{
+														c_ws_plugin__s2member_utils_users::set_user_eot_review($user_id, // Persists `s2member_auto_eot_review` for this unresolved subscription.
+															 (string)$paypal['subscr_gateway'], (string)$paypal['subscr_id'], array(
+															'reason' => 'eot_unresolved',
+															'period3' => (string)$paypal['period3'],
+															'last_payment_time' => (int)get_user_option('s2member_last_payment_time', $user_id),
+															'api_debug' => $eot_api_debug,
+														));
+														$paypal['s2member_log'][] = 'Cancellation EOT unresolved: user_id='.$user_id.'; flagged for administrator review; period3='.(string)$paypal['period3'].'; api='.$eot_api_debug;
+													}
 
 																foreach(array_keys(get_defined_vars())as$__v)$__refs[$__v]=&$$__v;
 																do_action("ws_plugin__s2member_during_paypal_notify_during_subscr_cancel", get_defined_vars ());

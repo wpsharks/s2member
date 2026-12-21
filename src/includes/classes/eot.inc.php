@@ -1327,6 +1327,7 @@ if(!class_exists('c_ws_plugin__s2member_eot'))
 									$subscr_id       = get_user_option('s2member_subscr_id', $user_id);
 									$subscr_baid     = get_user_option('s2member_subscr_baid', $user_id);
 									$subscr_cid      = get_user_option('s2member_subscr_cid', $user_id);
+									c_ws_plugin__s2member_utils_users::clear_user_eot_review($user_id, (string)$subscr_gateway, (string)$subscr_id); //261221.0800 This subscription has reached its resolved EOT.
 									$fields          = get_user_option('s2member_custom_fields', $user_id);
 									$user_reg_ip     = get_user_option('s2member_registration_ip', $user_id);
 									$ipn_signup_vars = get_user_option('s2member_ipn_signup_vars', $user_id);

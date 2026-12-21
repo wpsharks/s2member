@@ -965,5 +965,153 @@ if(!class_exists('c_ws_plugin__s2member_utils_users'))
 			}
 			return array_merge($empty_response, array('debug' => 'Payment gateway check disabled; unable to determine.'));
 		}
+
+		/**
+		 * 261221.0800 Records one unresolved cancellation EOT review, indexed by gateway and subscription ID.
+		 *
+		 * @param int $user_id User ID.
+		 * @param string $gateway Gateway code.
+		 * @param string $subscr_id Subscription ID.
+		 * @param array $details Review diagnostics.
+		 * @return array Updated review collection.
+		 */
+		public static function set_user_eot_review($user_id, $gateway, $subscr_id, $details = array())
+		{
+			$user_id = (int)$user_id;
+			$gateway = strtolower(trim((string)$gateway));
+			$subscr_id = trim((string)$subscr_id);
+			if(!$user_id || $gateway === '' || $subscr_id === '') return array();
+
+			$resource = 'auto-eot-review/'.$user_id;
+			$owner = c_ws_plugin__s2member_database::lock_acquire($resource, 30);
+			if(!is_string($owner)) return array();
+
+			try
+			{
+				wp_cache_delete($user_id, 'user_meta');
+				$reviews = get_user_option('s2member_auto_eot_review', $user_id);
+				$reviews = is_array($reviews) ? $reviews : array();
+				$existing = (!empty($reviews[$gateway][$subscr_id]) && is_array($reviews[$gateway][$subscr_id])) ? $reviews[$gateway][$subscr_id] : array();
+				$detected_at = !empty($existing['detected_at']) ? (int)$existing['detected_at'] : time();
+				$details = is_array($details) ? $details : array();
+				$details['reason'] = !empty($details['reason']) ? (string)$details['reason'] : 'eot_unresolved';
+				$details['detected_at'] = $detected_at;
+				$details['updated_at'] = time();
+				// A new notification that reaches this point is a new review incident, even for the same subscription.
+				$details['incident_id'] = sha1($user_id.'|'.$gateway.'|'.$subscr_id.'|'.$details['updated_at'].'|'.wp_generate_password(12, FALSE, FALSE));
+				if(!isset($reviews[$gateway]) || !is_array($reviews[$gateway])) $reviews[$gateway] = array();
+				$reviews[$gateway][$subscr_id] = $details;
+
+				if(c_ws_plugin__s2member_database::lock_is_owned($resource, $owner) !== TRUE) return array();
+				if(!update_user_option($user_id, 's2member_auto_eot_review', $reviews)) // `FALSE` also means unchanged; return the in-memory value while we still own the lease.
+					return $reviews;
+				return $reviews;
+			}
+			finally
+			{
+				c_ws_plugin__s2member_database::lock_release($resource, $owner);
+			}
+		}
+
+
+		/** Clears superseded EOT reviews for the same gateway after a replacement subscription is established. */
+		public static function clear_superseded_user_eot_reviews($user_id, $gateway, $current_subscr_id)
+		{
+			$user_id = (int)$user_id; $gateway = strtolower(trim((string)$gateway)); $current_subscr_id = trim((string)$current_subscr_id);
+			if(!$user_id || $gateway === '') return;
+
+			$resource = 'auto-eot-review/'.$user_id;
+			$owner = c_ws_plugin__s2member_database::lock_acquire($resource, 30);
+			if(!is_string($owner)) return;
+
+			try
+			{
+				wp_cache_delete($user_id, 'user_meta');
+				$reviews = get_user_option('s2member_auto_eot_review', $user_id);
+				if(!is_array($reviews) || empty($reviews[$gateway]) || !is_array($reviews[$gateway])) return;
+				foreach(array_keys($reviews[$gateway]) as $_subscr_id) if((string)$_subscr_id !== $current_subscr_id) unset($reviews[$gateway][$_subscr_id]);
+				if(empty($reviews[$gateway])) unset($reviews[$gateway]);
+
+				if(c_ws_plugin__s2member_database::lock_is_owned($resource, $owner) !== TRUE) return;
+				if($reviews) update_user_option($user_id, 's2member_auto_eot_review', $reviews); else delete_user_option($user_id, 's2member_auto_eot_review');
+			}
+			finally
+			{
+				c_ws_plugin__s2member_database::lock_release($resource, $owner);
+			}
+		}
+
+		/** Clears one subscription from EOT review, deleting the user option when no reviews remain. */
+		public static function clear_user_eot_review($user_id, $gateway = '', $subscr_id = '')
+		{
+			$user_id = (int)$user_id;
+			if(!$user_id) return;
+			$gateway = strtolower(trim((string)$gateway));
+			$subscr_id = trim((string)$subscr_id);
+
+			$resource = 'auto-eot-review/'.$user_id;
+			$owner = c_ws_plugin__s2member_database::lock_acquire($resource, 30);
+			if(!is_string($owner)) return;
+
+			try
+			{
+				wp_cache_delete($user_id, 'user_meta');
+				$reviews = get_user_option('s2member_auto_eot_review', $user_id);
+				if(!is_array($reviews)) return;
+				if($gateway !== '' && $subscr_id !== '' && isset($reviews[$gateway][$subscr_id]))
+				{
+					unset($reviews[$gateway][$subscr_id]);
+					if(empty($reviews[$gateway])) unset($reviews[$gateway]);
+				}
+				else if($gateway === '' && $subscr_id === '') $reviews = array();
+
+				if(c_ws_plugin__s2member_database::lock_is_owned($resource, $owner) !== TRUE) return;
+				if($reviews) update_user_option($user_id, 's2member_auto_eot_review', $reviews);
+				else delete_user_option($user_id, 's2member_auto_eot_review');
+			}
+			finally
+			{
+				c_ws_plugin__s2member_database::lock_release($resource, $owner);
+			}
+		}
+
+
+		/** Records a subscription notification review without changing membership access. */
+		public static function set_user_subscription_review($user_id, $gateway, $subscr_id, $details = array())
+		{
+			$user_id = (int)$user_id; $gateway = strtolower(trim((string)$gateway)); $subscr_id = trim((string)$subscr_id);
+			if(!$user_id || $gateway === '' || $subscr_id === '') return array();
+			$reviews = get_user_option('s2member_subscription_review', $user_id); $reviews = is_array($reviews) ? $reviews : array();
+			$details = is_array($details) ? $details : array(); $details['updated_at'] = time();
+			$details['incident_id'] = sha1($user_id.'|'.$gateway.'|'.$subscr_id.'|'.$details['updated_at'].'|'.wp_generate_password(12, FALSE, FALSE));
+			if(empty($reviews[$gateway]) || !is_array($reviews[$gateway])) $reviews[$gateway] = array();
+			$reviews[$gateway][$subscr_id] = $details;
+			update_user_option($user_id, 's2member_subscription_review', $reviews); return $reviews;
+		}
+
+
+		/** Clears one stored subscription-notification review. */
+		public static function clear_user_subscription_review($user_id, $gateway, $subscr_id)
+		{
+			$user_id = (int)$user_id; $gateway = strtolower(trim((string)$gateway)); $subscr_id = trim((string)$subscr_id);
+			$reviews = $user_id ? get_user_option('s2member_subscription_review', $user_id) : array();
+			if(!is_array($reviews) || $gateway === '' || $subscr_id === '' || !isset($reviews[$gateway][$subscr_id])) return;
+			unset($reviews[$gateway][$subscr_id]); if(empty($reviews[$gateway])) unset($reviews[$gateway]);
+			if($reviews) update_user_option($user_id, 's2member_subscription_review', $reviews); else delete_user_option($user_id, 's2member_subscription_review');
+		}
+
+		/** Returns the newest unresolved EOT review for display. */
+		public static function latest_user_eot_review($user_id)
+		{
+			$reviews = get_user_option('s2member_auto_eot_review', (int)$user_id);
+			$latest = array();
+			if(!is_array($reviews)) return $latest;
+			foreach($reviews as $gateway => $subscriptions)
+				if(is_array($subscriptions)) foreach($subscriptions as $subscr_id => $details)
+					if(is_array($details) && (empty($latest) || (int)$details['updated_at'] > (int)$latest['updated_at']))
+						$latest = array_merge($details, array('gateway' => (string)$gateway, 'subscr_id' => (string)$subscr_id));
+			return $latest;
+		}
+
 	}
 }

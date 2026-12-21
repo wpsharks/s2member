@@ -42,7 +42,37 @@ if(!class_exists("c_ws_plugin__s2member_users_list"))
 		public static function users_list_edit_cols($user = NULL)
 		{
 			c_ws_plugin__s2member_users_list_in::users_list_edit_cols($user);
+			if(!is_object($user) || empty($user->ID) || !current_user_can('edit_users')) return;
+			$reviews = get_user_option('s2member_auto_eot_review', $user->ID);
+			if(is_array($reviews) && $reviews)
+			{
+			echo '<h3>s2Member End-of-Term Review</h3><p>These subscription cancellations could not be assigned a reliable EOT Time automatically. Review the diagnostics below before resolving a case.</p><table class="widefat striped" style="max-width:1000px"><thead><tr><th>Subscription</th><th>Diagnostics</th><th>Resolution</th></tr></thead><tbody>';
+			foreach($reviews as $_gateway => $_subscriptions) if(is_array($_subscriptions)) foreach($_subscriptions as $_subscr_id => $_review)
+			{
+				$_review = is_array($_review) ? $_review : array();
+				$_token = sha1((string)$_gateway.'|'.(string)$_subscr_id);
+				$_diag = array();
+				if(!empty($_review['period3'])) $_diag[] = 'Billing period: '.(string)$_review['period3'];
+				if(!empty($_review['last_payment_time'])) $_diag[] = 'Last payment: '.date_i18n('M j, Y @ g:i a', (int)$_review['last_payment_time']);
+				if(!empty($_review['api_debug'])) $_diag[] = (string)$_review['api_debug'];
+				echo '<tr><td><strong>'.esc_html(strtoupper((string)$_gateway)).'</strong><br /><code>'.esc_html((string)$_subscr_id).'</code></td><td>'.($_diag ? esc_html(implode(' — ', $_diag)) : 'No reliable billing boundary was available.').'</td><td><label><input type="checkbox" name="ws_plugin__s2member_eot_review_resolve[]" value="'.esc_attr($_token).'" /> Mark reviewed/resolved</label><br /><small>This removes the review flag only; it does not create or change an EOT Time.</small></td></tr>';
+			}
+			echo '</tbody></table>';
+			}
+			$subscription_reviews = get_user_option('s2member_subscription_review', $user->ID);
+			if(is_array($subscription_reviews) && $subscription_reviews)
+			{
+				echo '<h3>s2Member Subscription Review</h3><table class="widefat striped" style="max-width:1000px"><thead><tr><th>Subscription</th><th>Reason</th><th>Resolution</th></tr></thead><tbody>';
+				foreach($subscription_reviews as $_gateway => $_subscriptions) if(is_array($_subscriptions)) foreach($_subscriptions as $_subscr_id => $_review)
+				{
+					$_reason = !empty($_review['reason']) && $_review['reason'] === 'custom_missing' ? 'Authenticated notification had no custom value.' : 'Authenticated notification used a different custom-value domain.';
+					$_token = sha1((string)$_gateway.'|'.(string)$_subscr_id);
+					echo '<tr><td><strong>'.esc_html(strtoupper((string)$_gateway)).'</strong><br /><code>'.esc_html((string)$_subscr_id).'</code></td><td>'.esc_html($_reason).'</td><td><label><input type="checkbox" name="ws_plugin__s2member_subscription_review_resolve[]" value="'.esc_attr($_token).'" /> Mark reviewed/resolved</label><br /><small>This does not bypass custom-value validation.</small></td></tr>';
+				}
+				echo '</tbody></table>';
+			}
 		}
+
 
 		/**
 		 * Saves Custom Fields after an admin updates Profile.
@@ -57,7 +87,24 @@ if(!class_exists("c_ws_plugin__s2member_users_list"))
 		 */
 		public static function users_list_update_cols($user_id = NULL)
 		{
-			return c_ws_plugin__s2member_users_list_in::users_list_update_cols($user_id);
+			$result = c_ws_plugin__s2member_users_list_in::users_list_update_cols($user_id);
+			$user_id = (int)$user_id;
+			if($user_id && isset($_POST['ws_plugin__s2member_profile_s2member_subscr_id'])) c_ws_plugin__s2member_utils_users::clear_superseded_user_eot_reviews($user_id, (string)get_user_option('s2member_subscr_gateway', $user_id), (string)get_user_option('s2member_subscr_id', $user_id));
+			if($user_id && current_user_can('edit_user', $user_id) && !empty($_POST['ws_plugin__s2member_eot_review_resolve']) && is_array($_POST['ws_plugin__s2member_eot_review_resolve']))
+			{
+				$tokens = array_map('sanitize_text_field', wp_unslash($_POST['ws_plugin__s2member_eot_review_resolve']));
+				$reviews = get_user_option('s2member_auto_eot_review', $user_id);
+				if(is_array($reviews)) foreach($reviews as $_gateway => $_subscriptions) if(is_array($_subscriptions)) foreach($_subscriptions as $_subscr_id => $_review)
+					if(in_array(sha1((string)$_gateway.'|'.(string)$_subscr_id), $tokens, TRUE)) c_ws_plugin__s2member_utils_users::clear_user_eot_review($user_id, $_gateway, $_subscr_id);
+			}
+			if($user_id && current_user_can('edit_user', $user_id) && !empty($_POST['ws_plugin__s2member_subscription_review_resolve']) && is_array($_POST['ws_plugin__s2member_subscription_review_resolve']))
+			{
+				$tokens = array_map('sanitize_text_field', wp_unslash($_POST['ws_plugin__s2member_subscription_review_resolve']));
+				$reviews = get_user_option('s2member_subscription_review', $user_id);
+				if(is_array($reviews)) foreach($reviews as $_gateway => $_subscriptions) if(is_array($_subscriptions)) foreach($_subscriptions as $_subscr_id => $_review)
+					if(in_array(sha1((string)$_gateway.'|'.(string)$_subscr_id), $tokens, TRUE)) c_ws_plugin__s2member_utils_users::clear_user_subscription_review($user_id, $_gateway, $_subscr_id);
+			}
+			return $result;
 		}
 
 		/**
@@ -141,14 +188,30 @@ if(!class_exists("c_ws_plugin__s2member_users_list"))
 			{
 				$is_eot_current_view = $_GET['s2member_view'] === 'eot_current';
 				$is_eot_previous_view = $_GET['s2member_view'] === 'eot_previous';
+				$is_eot_review_view = $_GET['s2member_view'] === 'eot_review';
+				$is_subscription_review_view = $_GET['s2member_view'] === 'subscription_review';
 
-				if($is_eot_current_view || $is_eot_previous_view)
+				if($is_eot_current_view || $is_eot_previous_view || $is_eot_review_view || $is_subscription_review_view)
 				{
 					$current_eot_key = esc_sql($wpdb->prefix.'s2member_auto_eot_time');
 					$last_eot_key = esc_sql($wpdb->prefix.'s2member_last_auto_eot_time');
 					$processed_eot_key = esc_sql($wpdb->prefix.'s2member_last_auto_eot_processed_time');
 
-					if($is_eot_current_view)
+					if($is_subscription_review_view)
+					{
+						$subscription_review_key = esc_sql($wpdb->prefix.'s2member_subscription_review');
+						$subscr_id_key = esc_sql($wpdb->prefix.'s2member_subscr_id');
+						$signup_vars_key = esc_sql($wpdb->prefix.'s2member_ipn_signup_vars');
+						$query->query_where .= " AND (EXISTS (SELECT 1 FROM `".$wpdb->usermeta."` `___s2_sub_review` WHERE `___s2_sub_review`.`user_id` = `".$wpdb->users."`.`ID` AND `___s2_sub_review`.`meta_key` = '".$subscription_review_key."' AND `___s2_sub_review`.`meta_value` <> '')";
+						if(empty($GLOBALS['WS_PLUGIN__']['s2member']['o']['ipn_signup_vars_fallback'])) $query->query_where .= " OR (EXISTS (SELECT 1 FROM `".$wpdb->usermeta."` `___s2_sub_id` WHERE `___s2_sub_id`.`user_id` = `".$wpdb->users."`.`ID` AND `___s2_sub_id`.`meta_key` = '".$subscr_id_key."' AND `___s2_sub_id`.`meta_value` <> '') AND NOT EXISTS (SELECT 1 FROM `".$wpdb->usermeta."` `___s2_signup_vars` WHERE `___s2_signup_vars`.`user_id` = `".$wpdb->users."`.`ID` AND `___s2_signup_vars`.`meta_key` = '".$signup_vars_key."' AND `___s2_signup_vars`.`meta_value` <> ''))";
+						$query->query_where .= ")";
+					}
+					else if($is_eot_review_view)
+					{
+						$review_key = esc_sql($wpdb->prefix.'s2member_auto_eot_review');
+						$query->query_where .= " AND EXISTS (SELECT 1 FROM `".$wpdb->usermeta."` `___s2_eot_review` WHERE `___s2_eot_review`.`user_id` = `".$wpdb->users."`.`ID` AND `___s2_eot_review`.`meta_key` = '".$review_key."' AND `___s2_eot_review`.`meta_value` <> '')";
+					}
+					else if($is_eot_current_view)
 					{
 						//260828.0231 Current End-of-Term is the actionable queue: only users with a current EOT belong here, so native ascending EOT sorting never has blank rows to place first.
 						$query->query_where .= " AND EXISTS (SELECT 1 FROM `".$wpdb->usermeta."` `___s2_eot_current` WHERE `___s2_eot_current`.`user_id` = `".$wpdb->users."`.`ID` AND `___s2_eot_current`.`meta_key` = '".$current_eot_key."' AND CAST(`___s2_eot_current`.`meta_value` AS UNSIGNED) > 0)";
@@ -258,11 +321,19 @@ if(!class_exists("c_ws_plugin__s2member_users_list"))
 
 			$is_eot_current_view = !empty($_GET['s2member_view']) && $_GET['s2member_view'] === 'eot_current';
 			$is_eot_previous_view = !empty($_GET['s2member_view']) && $_GET['s2member_view'] === 'eot_previous';
+			$is_eot_review_view = !empty($_GET['s2member_view']) && $_GET['s2member_view'] === 'eot_review';
+			$is_subscription_review_view = !empty($_GET['s2member_view']) && $_GET['s2member_view'] === 'subscription_review';
 			$is_pending_deletion_view = !empty($_GET['role']) && $_GET['role'] === 's2member_pending_deletion';
 
 			//260828.0231 Restore only the columns required by each s2Member review view after Users-table customization plugins apply saved layouts.
 			if($is_eot_current_view || $is_pending_deletion_view)
 				$cols['s2member_auto_eot_time'] = 'EOT Time';
+
+			if($is_eot_review_view)
+				$cols['s2member_eot_review_reason'] = 'EOT Review Reason';
+
+			if($is_subscription_review_view)
+				$cols['s2member_subscription_review_reason'] = 'Subscription Review Reason';
 
 			if($is_eot_previous_view || $is_pending_deletion_view)
 			{
@@ -352,14 +423,23 @@ if(!class_exists("c_ws_plugin__s2member_users_list"))
 
 			$is_eot_current_view = !empty($_GET['s2member_view']) && $_GET['s2member_view'] === 'eot_current';
 			$is_eot_previous_view = !empty($_GET['s2member_view']) && $_GET['s2member_view'] === 'eot_previous';
+			$is_eot_review_view = !empty($_GET['s2member_view']) && $_GET['s2member_view'] === 'eot_review';
+			$is_subscription_review_view = !empty($_GET['s2member_view']) && $_GET['s2member_view'] === 'subscription_review';
 			$is_pending_deletion_view = !empty($_GET['role']) && $_GET['role'] === 's2member_pending_deletion';
 			$current_eot_key = $wpdb->prefix.'s2member_auto_eot_time';
 			$last_eot_key = $wpdb->prefix.'s2member_last_auto_eot_time';
 			$processed_eot_key = $wpdb->prefix.'s2member_last_auto_eot_processed_time';
+			$eot_review_key = $wpdb->prefix.'s2member_auto_eot_review';
+			$subscription_review_key = $wpdb->prefix.'s2member_subscription_review';
+			$subscr_id_key = $wpdb->prefix.'s2member_subscr_id';
+			$signup_vars_key = $wpdb->prefix.'s2member_ipn_signup_vars';
 			$has_current_eot_users = $is_eot_current_view || (bool)$wpdb->get_var($wpdb->prepare("SELECT 1 FROM `".$wpdb->usermeta."` WHERE `meta_key` = %s AND CAST(`meta_value` AS UNSIGNED) > 0 LIMIT 1", $current_eot_key));
+			$has_subscription_review_users = $is_subscription_review_view || (bool)$wpdb->get_var($wpdb->prepare("SELECT 1 FROM `".$wpdb->usermeta."` WHERE `meta_key` = %s AND `meta_value` <> '' LIMIT 1", $subscription_review_key));
+			if(!$has_subscription_review_users && empty($GLOBALS['WS_PLUGIN__']['s2member']['o']['ipn_signup_vars_fallback'])) $has_subscription_review_users = (bool)$wpdb->get_var($wpdb->prepare("SELECT 1 FROM `".$wpdb->usermeta."` `r` WHERE `r`.`meta_key` = %s AND `r`.`meta_value` <> '' AND NOT EXISTS (SELECT 1 FROM `".$wpdb->usermeta."` `v` WHERE `v`.`user_id` = `r`.`user_id` AND `v`.`meta_key` = %s AND `v`.`meta_value` <> '') LIMIT 1", $subscr_id_key, $signup_vars_key));
+			$has_eot_review_users = $is_eot_review_view || (bool)$wpdb->get_var($wpdb->prepare("SELECT 1 FROM `".$wpdb->usermeta."` WHERE `meta_key` = %s AND `meta_value` <> '' LIMIT 1", $eot_review_key));
 			$has_previous_eot_users = $is_eot_previous_view || (bool)$wpdb->get_var($wpdb->prepare("SELECT 1 FROM `".$wpdb->usermeta."` WHERE `meta_key` IN (%s, %s) AND CAST(`meta_value` AS UNSIGNED) > 0 LIMIT 1", $last_eot_key, $processed_eot_key));
 
-			if(($is_eot_current_view || $is_eot_previous_view) && isset($views['all']))
+			if(($is_eot_current_view || $is_eot_previous_view || $is_eot_review_view) && isset($views['all']))
 				$views['all'] = str_replace(' class="current" aria-current="page"', '', $views['all']);
 
 			//260828.0231 Keep each EOT report out of unused Users screens, while direct report URLs remain self-identifying even when the selected report is empty.
@@ -373,6 +453,19 @@ if(!class_exists("c_ws_plugin__s2member_users_list"))
 			{
 				$url = add_query_arg('s2member_view', 'eot_previous', admin_url('users.php'));
 				$views['s2member_eot_previous'] = '<a href="'.esc_url($url).'"'.($is_eot_previous_view ? ' class="current" aria-current="page"' : '').'>End-of-Term Previous</a>';
+			}
+
+			if($has_eot_review_users)
+			{
+				$url = add_query_arg('s2member_view', 'eot_review', admin_url('users.php'));
+				$count = (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM `".$wpdb->usermeta."` WHERE `meta_key` = %s AND `meta_value` <> ''", $eot_review_key));
+				$views['s2member_eot_review'] = '<a href="'.esc_url($url).'"'.($is_eot_review_view ? ' class="current" aria-current="page"' : '').'>End-of-Term Review <span class="count">('.number_format_i18n($count).')</span></a>';
+			}
+
+			if($has_subscription_review_users)
+			{
+				$url = add_query_arg('s2member_view', 'subscription_review', admin_url('users.php'));
+				$views['s2member_subscription_review'] = '<a href="'.esc_url($url).'"'.($is_subscription_review_view ? ' class="current" aria-current="page"' : '').'>Subscription Review</a>';
 			}
 
 			$pending_deletion_view = isset($views['s2member_pending_deletion']) ? $views['s2member_pending_deletion'] : '';
@@ -410,10 +503,18 @@ if(!class_exists("c_ws_plugin__s2member_users_list"))
 			if(!is_admin() || is_network_admin() || empty($GLOBALS['pagenow']) || $GLOBALS['pagenow'] !== 'users.php' || empty($_GET['s2member_view']))
 				return;
 
-			if($_GET['s2member_view'] === 'eot_current')
+			if($_GET['s2member_view'] === 'subscription_review')
+			{
+				c_ws_plugin__s2member_admin_notices::display_admin_notice('This list includes members with subscription metadata that may need administrator review, including missing IPN Signup Vars and authenticated notifications rejected by custom-domain validation.');
+			}
+			else if($_GET['s2member_view'] === 'eot_current')
 			{
 				//260828.0358 Describe this as a user-facing list rather than WordPress's internal "view" terminology; oldest/overdue current EOTs remain first.
 				c_ws_plugin__s2member_admin_notices::display_admin_notice('This list includes users with a current End-of-Term time, ordered by the earliest EOT Time first.');
+			}
+			else if($_GET['s2member_view'] === 'eot_review')
+			{
+				c_ws_plugin__s2member_admin_notices::display_admin_notice('This list includes members whose subscription cancellation reached End-of-Term processing, but a reliable EOT Time could not be determined. Their existing access is preserved until the case is reviewed.');
 			}
 			else if($_GET['s2member_view'] === 'eot_previous')
 			{
@@ -486,6 +587,33 @@ if(!class_exists("c_ws_plugin__s2member_users_list"))
 			else if($col === "s2member_subscr_id")
 				$val = ($v = get_user_option("s2member_subscr_id", $user_id)) ? esc_html($v) : "—";
 
+			else if($col === "s2member_subscription_review_reason")
+			{
+				$_items = array();
+				$_subscr_id = (string)get_user_option('s2member_subscr_id', $user_id);
+				if(empty($GLOBALS['WS_PLUGIN__']['s2member']['o']['ipn_signup_vars_fallback']) && $_subscr_id !== '' && !is_array(get_user_option('s2member_ipn_signup_vars', $user_id))) $_items[] = '<strong>Missing IPN Signup Vars</strong><br /><small>Consider enabling the fallback to avoid missing events related to this subscription.</small>';
+				$_reviews = get_user_option('s2member_subscription_review', $user_id);
+				if(is_array($_reviews)) foreach($_reviews as $_gateway => $_subscriptions) if(is_array($_subscriptions)) foreach($_subscriptions as $_rid => $_review)
+				{
+					$_reason = !empty($_review['reason']) && $_review['reason'] === 'custom_missing' ? 'Missing custom value' : 'Different custom-value domain';
+					$_items[] = '<strong>'.esc_html($_reason).'</strong> — '.esc_html(strtoupper((string)$_gateway)).' <code>'.esc_html((string)$_rid).'</code><br /><small>The authenticated notification matched this subscription ID but was not processed because legacy domain validation remains enabled.</small>';
+				}
+				$val = $_items ? implode('<br /><br />', $_items) : '—';
+			}
+
+			else if($col === "s2member_eot_review_reason")
+			{
+				$review = c_ws_plugin__s2member_utils_users::latest_user_eot_review($user_id);
+				if($review)
+				{
+					$gateway = !empty($review['gateway']) ? strtoupper((string)$review['gateway']) : 'Subscription';
+					$subscr_id = !empty($review['subscr_id']) ? (string)$review['subscr_id'] : '';
+					$reason = (!empty($review['reason']) && $review['reason'] === 'eot_unresolved') ? 'A reliable EOT Time could not be determined.' : 'Subscription cancellation requires review.';
+					$val = '<strong>'.esc_html($gateway).'</strong>'.($subscr_id !== '' ? '<br /><code>'.esc_html($subscr_id).'</code>' : '').'<br />'.esc_html($reason);
+					if(!empty($review['api_debug'])) $val .= '<br /><small>'.esc_html((string)$review['api_debug']).'</small>';
+				}
+			}
+
 			else if($col === "s2member_ccaps") // Custom Capabilities.
 			{
 				foreach($user->allcaps as $cap => $cap_enabled)
@@ -536,6 +664,62 @@ if(!class_exists("c_ws_plugin__s2member_users_list"))
 			$last_user_id = $user_id; // Record this for internal optimizations.
 
 			return apply_filters("ws_plugin__s2member_users_list_display_cols", ((strlen((string) $val)) ? $val : "—"), get_defined_vars());
+		}
+
+
+
+		/** Recommends existing legacy compatibility settings only when affected subscriptions are present. */
+		public static function subscription_review_admin_notice()
+		{
+			global $wpdb;
+			if(!is_admin() || is_network_admin() || !current_user_can('edit_users') || (defined('DOING_AJAX') && DOING_AJAX)) return;
+			$review_url = add_query_arg('s2member_view', 'subscription_review', admin_url('users.php'));
+			$settings_url = admin_url('admin.php?page=ws-plugin--s2member-paypal-ops');
+			$subscr_id_key = $wpdb->prefix.'s2member_subscr_id'; $signup_vars_key = $wpdb->prefix.'s2member_ipn_signup_vars'; $review_key = $wpdb->prefix.'s2member_subscription_review';
+			$missing = (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM `".$wpdb->usermeta."` `s` WHERE `s`.`meta_key` = %s AND `s`.`meta_value` <> '' AND NOT EXISTS (SELECT 1 FROM `".$wpdb->usermeta."` `v` WHERE `v`.`user_id` = `s`.`user_id` AND `v`.`meta_key` = %s AND `v`.`meta_value` <> '')", $subscr_id_key, $signup_vars_key));
+			$rejected = (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM `".$wpdb->usermeta."` WHERE `meta_key` = %s AND `meta_value` <> ''", $review_key));
+			if($missing && empty($GLOBALS['WS_PLUGIN__']['s2member']['o']['ipn_signup_vars_fallback']))
+				c_ws_plugin__s2member_admin_notices::display_branded_notice('s2Member: Missing Subscription Signup Information', number_format_i18n($missing).' member'.($missing === 1 ? ' has' : 's have').' a subscription ID but no stored IPN Signup Vars. Consider enabling the IPN Signup Vars fallback to avoid missing events related to these subscriptions.<br /><a href="'.esc_url($review_url).'">Review affected members</a> &nbsp;|&nbsp; <a href="'.esc_url($settings_url).'">Review IPN settings</a>');
+			if($rejected)
+				c_ws_plugin__s2member_admin_notices::display_branded_notice('s2Member: Subscription Notifications Requiring Review', number_format_i18n($rejected).' member'.($rejected === 1 ? ' has' : 's have').' an authenticated notification that matched an existing subscription ID but could not be processed because its custom value was missing or used a different domain. The existing validation policy has not been bypassed.<br /><a href="'.esc_url($review_url).'">Review affected members</a> &nbsp;|&nbsp; <a href="'.esc_url($settings_url).'">Review domain validation settings</a>');
+		}
+
+		/** Displays a dismissible branded notice while unresolved cancellation EOT reviews exist. */
+		public static function eot_review_admin_notice()
+		{
+			global $wpdb;
+			if(!is_admin() || is_network_admin() || !current_user_can('edit_users') || (defined('DOING_AJAX') && DOING_AJAX)) return;
+			$key = $wpdb->prefix.'s2member_auto_eot_review';
+			$user_ids = $wpdb->get_col($wpdb->prepare("SELECT `user_id` FROM `".$wpdb->usermeta."` WHERE `meta_key` = %s AND `meta_value` <> ''", $key));
+			if(!$user_ids) return;
+			$latest = array(); $latest_user_id = 0;
+			foreach($user_ids as $_user_id)
+			{
+				$_review = c_ws_plugin__s2member_utils_users::latest_user_eot_review((int)$_user_id);
+				if($_review && (empty($latest) || (int)$_review['updated_at'] > (int)$latest['updated_at'])) { $latest = $_review; $latest_user_id = (int)$_user_id; }
+			}
+			if(!$latest) return;
+			$signature = (string)$latest['incident_id'];
+			if((string)get_user_option('s2member_eot_review_notice_dismissed', get_current_user_id()) === $signature) return;
+			$dismiss_url = wp_nonce_url(add_query_arg(array('s2member-dismiss-eot-review-notice' => rawurlencode($signature)), admin_url()), 's2member-dismiss-eot-review-notice');
+			$review_url = add_query_arg('s2member_view', 'eot_review', admin_url('users.php'));
+			$_user = get_userdata($latest_user_id);
+			$_who = $_user ? $_user->user_login : 'User #'.$latest_user_id;
+			$_when = !empty($latest['updated_at']) ? date_i18n('M j, Y @ g:i a', (int)$latest['updated_at']) : '';
+			$message = number_format_i18n(count($user_ids)).' member'.(count($user_ids) === 1 ? ' has' : 's have').' a subscription cancellation for which a reliable EOT Time could not be determined.';
+			$message .= '<br /><small>Latest: '.esc_html($_who).' — '.esc_html(strtoupper((string)$latest['gateway'])).($_when ? ' — '.esc_html($_when) : '').'</small>';
+			$message .= '<br /><a href="'.esc_url($review_url).'">Review affected members</a>';
+			c_ws_plugin__s2member_admin_notices::display_branded_notice('s2Member: End-of-Term Review Required', $message, FALSE, $dismiss_url);
+		}
+
+		/** Dismisses the current EOT-review incident for this administrator only. */
+		public static function dismiss_eot_review_admin_notice()
+		{
+			if(!is_admin() || !current_user_can('edit_users') || empty($_GET['s2member-dismiss-eot-review-notice'])) return;
+			check_admin_referer('s2member-dismiss-eot-review-notice');
+			$signature = sanitize_text_field(wp_unslash($_GET['s2member-dismiss-eot-review-notice']));
+			if($signature !== '') update_user_option(get_current_user_id(), 's2member_eot_review_notice_dismissed', $signature);
+			wp_safe_redirect(wp_get_referer() ? wp_get_referer() : admin_url()); exit;
 		}
 
 		/**
