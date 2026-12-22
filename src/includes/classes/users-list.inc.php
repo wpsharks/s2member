@@ -43,6 +43,15 @@ if(!class_exists("c_ws_plugin__s2member_users_list"))
 		{
 			c_ws_plugin__s2member_users_list_in::users_list_edit_cols($user);
 			if(!is_object($user) || empty($user->ID) || !current_user_can('edit_users')) return;
+			//261222.0300 Keep useful account activity context on the profile while review-oriented Users views stay compact.
+			$_registration_time = self::users_list_display_cols('', 's2member_registration_time', $user->ID);
+			$_login_counter = self::users_list_display_cols('', 's2member_login_counter', $user->ID);
+			$_last_login_time = self::users_list_display_cols('', 's2member_last_login_time', $user->ID);
+			echo '<h3>s2Member Account Activity</h3><table class="form-table"><tbody>';
+			echo '<tr><th>Registration Date</th><td>'.$_registration_time.'</td></tr>';
+			echo '<tr><th>Login Count</th><td>'.$_login_counter.'</td></tr>';
+			echo '<tr><th>Last Login Time</th><td>'.$_last_login_time.'</td></tr>';
+			echo '</tbody></table>';
 			$reviews = get_user_option('s2member_auto_eot_review', $user->ID);
 			if(is_array($reviews) && $reviews)
 			{
@@ -387,7 +396,12 @@ if(!class_exists("c_ws_plugin__s2member_users_list"))
 			{
 				$is_eot_current_view = !empty($_GET['s2member_view']) && $_GET['s2member_view'] === 'eot_current';
 				$is_eot_previous_view = !empty($_GET['s2member_view']) && $_GET['s2member_view'] === 'eot_previous';
+				$is_subscription_review_view = !empty($_GET['s2member_view']) && $_GET['s2member_view'] === 'subscription_review';
 				$is_pending_deletion_view = !empty($_GET['role']) && $_GET['role'] === 's2member_pending_deletion';
+
+				//261222.0300 Keep Subscription Review focused without changing the administrator's saved Users-screen column preferences.
+				if($is_subscription_review_view)
+					$hidden = array_merge($hidden, array('posts', 's2member_registration_time', 's2member_auto_eot_time', 's2member_login_counter', 's2member_last_login_time'));
 
 				//260828.0231 Each review view forces only its primary timestamps visible; other Users columns continue to follow the administrator's Screen Options.
 				if($is_eot_current_view)
@@ -439,7 +453,7 @@ if(!class_exists("c_ws_plugin__s2member_users_list"))
 			$has_eot_review_users = $is_eot_review_view || (bool)$wpdb->get_var($wpdb->prepare("SELECT 1 FROM `".$wpdb->usermeta."` WHERE `meta_key` = %s AND `meta_value` <> '' LIMIT 1", $eot_review_key));
 			$has_previous_eot_users = $is_eot_previous_view || (bool)$wpdb->get_var($wpdb->prepare("SELECT 1 FROM `".$wpdb->usermeta."` WHERE `meta_key` IN (%s, %s) AND CAST(`meta_value` AS UNSIGNED) > 0 LIMIT 1", $last_eot_key, $processed_eot_key));
 
-			if(($is_eot_current_view || $is_eot_previous_view || $is_eot_review_view) && isset($views['all']))
+			if(($is_eot_current_view || $is_eot_previous_view || $is_eot_review_view || $is_subscription_review_view) && isset($views['all']))
 				$views['all'] = str_replace(' class="current" aria-current="page"', '', $views['all']);
 
 			//260828.0231 Keep each EOT report out of unused Users screens, while direct report URLs remain self-identifying even when the selected report is empty.
