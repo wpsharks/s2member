@@ -381,6 +381,59 @@ if(!class_exists('c_ws_plugin__s2member_menu_pages'))
 		{
 			do_action('ws_plugin__s2member_before_add_admin_scripts', get_defined_vars());
 
+			// Keep credential controls available in built packages and on updater notices.
+			wp_enqueue_script('jquery');
+			$credential_script = <<<'S2MEMBER_PASSWORD_LOCK_JS'
+(function(){
+    'use strict';
+    function init(){
+        Array.prototype.forEach.call(document.querySelectorAll('input[data-s2member-password-lock="1"]'),function(input){
+            var button=input.nextElementSibling;
+            if(!button || !button.classList.contains('s2member-password-lock-toggle') || input.disabled) return;
+            var saved=input.defaultValue;
+            var supported=window.CSS && CSS.supports('-webkit-text-security','disc');
+            function lock(){
+                if(!input.readOnly) saved=input.value;
+                input.value=saved;
+                input.readOnly=true;
+                input.style.setProperty("background", "#f0f0f1", "important");
+                input.style.webkitTextSecurity=input.hasAttribute('data-s2member-credential-public')?'none':'disc';
+                input.style.color=supported||input.hasAttribute('data-s2member-credential-public')?'':'transparent';
+                button.setAttribute('aria-pressed','false');
+                button.setAttribute('aria-label','Edit credential');
+                button.title='Edit credential';
+                                button.querySelector('path').setAttribute('d','M4 20h4L20 8l-4-4L4 16z M14 6l4 4');
+                button.querySelector('path').removeAttribute('transform');
+            }
+            lock();
+            button.addEventListener('click',function(){
+                if(!input.readOnly){lock();return;}
+                input.value=saved;
+                input.readOnly=false;
+                input.style.removeProperty("background");
+                input.style.webkitTextSecurity='none';
+                input.style.color='';
+                button.setAttribute('aria-pressed','true');
+                button.setAttribute('aria-label','Lock credential');
+                button.title='Lock credential';
+                                button.querySelector('path').setAttribute('d','M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4');
+                input.focus();
+            });
+            input.addEventListener('input',function(){if(input.readOnly) input.value=saved;});
+            if(input.form) input.form.addEventListener('submit',lock,true);
+            window.addEventListener('pagehide',lock);
+        });
+    }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
+    else init();
+}());
+S2MEMBER_PASSWORD_LOCK_JS;
+			// wp_add_inline_script() was introduced in WordPress 4.5.
+			if(function_exists('wp_add_inline_script'))
+				wp_add_inline_script('jquery', $credential_script);
+			else
+				add_action('admin_footer', function() use ($credential_script) { echo '<script>'.$credential_script.'</script>'; });
+
 			if(!empty($_GET['page']) && preg_match('/ws-plugin--s2member-/', $_GET['page']))
 			{
 				wp_enqueue_script('jquery');

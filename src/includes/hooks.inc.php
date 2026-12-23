@@ -183,6 +183,9 @@ add_action('wp_footer', 'c_ws_plugin__s2member_wp_footer::wp_footer_code');
 
 add_action('admin_init', 'c_ws_plugin__s2member_admin_lockouts::admin_lockout', 1);
 add_action('admin_init', 'c_ws_plugin__s2member_check_activation::check');
+//261213.0015 Reconcile configured webhooks after activation, not during activation or checkout.
+add_action('admin_init', 'c_ws_plugin__s2member_paypal_utilities::paypal_checkout_webhook_maybe_sync', 30);
+add_action('admin_notices', 'c_ws_plugin__s2member_paypal_utilities::paypal_checkout_webhook_sync_notice', 11);
 
 add_action('load-settings.php', 'c_ws_plugin__s2member_op_notices::multisite_ops_notice');
 add_action('load-options-general.php', 'c_ws_plugin__s2member_op_notices::general_ops_notice');
@@ -236,6 +239,9 @@ add_filter('manage_users_sortable_columns', 'c_ws_plugin__s2member_users_list::u
 add_filter('pre_user_query', 'c_ws_plugin__s2member_users_list::users_list_make_sortable');
 add_action('admin_notices', 'c_ws_plugin__s2member_users_list::users_list_eot_notice', 13); //260828.0231 Explain the Current and Previous End-of-Term reports directly on their Users views.
 add_action('admin_notices', 'c_ws_plugin__s2member_users_list::users_list_pending_deletion_notice', 13); //260822.1519 Explain the native Pending Deletion review queue directly on that role-filtered Users page.
+add_action('admin_notices', 'c_ws_plugin__s2member_users_list::eot_review_admin_notice', 14);
+add_action('admin_notices', 'c_ws_plugin__s2member_users_list::subscription_review_admin_notice', 15); //261221.0800 Recommend existing compatibility settings only when affected subscriptions are detectable. //261221.0800 Surface unresolved cancellation EOTs with per-administrator incident dismissal.
+add_action('admin_init', 'c_ws_plugin__s2member_users_list::dismiss_eot_review_admin_notice');
 add_action('edit_user_profile', 'c_ws_plugin__s2member_users_list::users_list_edit_cols');
 add_action('show_user_profile', 'c_ws_plugin__s2member_users_list::users_list_edit_cols');
 add_action('edit_user_profile_update', 'c_ws_plugin__s2member_users_list::users_list_update_cols');

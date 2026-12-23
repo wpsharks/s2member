@@ -377,7 +377,13 @@ if(!class_exists('c_ws_plugin__s2member_gateway_checkouts'))
 						$patched_state['fulfillment_status'] = (string)$updates['fulfillment_status'];
 				}
 				if(isset($updates['context']) && is_array($updates['context']))
-					$patched_state['context'] = array_merge((array)$patched_state['context'], $updates['context']);
+				{
+					$context_updates = $updates['context'];
+					//261216.0156 A rejected non-terminal fulfillment update must not replace the completed checkout's browser result, including after a compare-and-swap retry.
+					if((string)@$state['fulfillment_status'] === 'fulfilled' && array_key_exists('fulfillment_status', $updates) && (string)$updates['fulfillment_status'] !== 'fulfilled')
+						unset($context_updates['browser_response'], $context_updates['redirect_url']);
+					$patched_state['context'] = array_merge((array)$patched_state['context'], $context_updates);
+				}
 				$patched_state['updated_at'] = time();
 
 				$serialized_state = maybe_serialize($patched_state);

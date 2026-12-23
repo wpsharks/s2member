@@ -2,9 +2,9 @@
 # This file is distributed under the same license as the  package.
 msgid ""
 msgstr ""
-"Project-Id-Version:  261212\n"
+"Project-Id-Version:  261223\n"
 "Report-Msgid-Bugs-To: http://wordpress.org/tag/s2member\n"
-"POT-Creation-Date: 2026-12-12 05:35:22+00:00\n"
+"POT-Creation-Date: 2026-12-23 04:46:13+00:00\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -250,7 +250,7 @@ msgstr ""
 #: pro/src/includes/classes/coupons.inc.php:266
 #: pro/src/includes/classes/gateways/authnet/authnet-utilities.inc.php:809
 #: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:387
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2598
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2952
 msgctxt "s2member-front percentage-symbol"
 msgid "%"
 msgstr ""
@@ -386,7 +386,7 @@ msgstr ""
 #: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:787
 #: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:498
 #: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:949
-#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:1024
+#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:1028
 msgctxt "s2member-front"
 msgid "<strong>Thank you.</strong> Your account has been updated."
 msgstr ""
@@ -399,9 +399,9 @@ msgstr ""
 #: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:942
 #: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:773
 #: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:1107
-#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:1028
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:979
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1332
+#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:1032
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1029
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1382
 msgctxt "s2member-front"
 msgid "<strong>Thank you.</strong> Your account has been approved.<br />&mdash; Please <a href=\"%s\" rel=\"nofollow\">log in</a>."
 msgstr ""
@@ -426,8 +426,8 @@ msgstr ""
 #: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:1142
 #: pro/src/includes/classes/gateways/paypal/paypal-registration-in.inc.php:130
 #: pro/src/includes/classes/gateways/paypal/paypal-registration-in.inc.php:152
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1002
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1348
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1052
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1398
 #: pro/src/includes/classes/gateways/stripe/stripe-registration-in.inc.php:134
 msgctxt "s2member-front"
 msgid "<strong>Oops.</strong> A slight problem. Please contact Support for assistance."
@@ -441,9 +441,9 @@ msgstr ""
 #: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:968
 #: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:799
 #: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:1133
-#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:1026
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:980
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1333
+#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:1030
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1030
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1383
 msgctxt "s2member-front"
 msgid "<strong>Thank you.</strong> Your account has been approved.<br />&mdash; You'll receive an email momentarily."
 msgstr ""
@@ -453,7 +453,7 @@ msgstr ""
 #: pro/src/includes/classes/gateways/paypal/paypal-checkout-pf-in.inc.php:988
 #: pro/src/includes/classes/gateways/paypal/paypal-checkout-rdp-in.inc.php:1153
 #: pro/src/includes/classes/gateways/paypal/paypal-update-pf-in.inc.php:142
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1352
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1402
 msgctxt "s2member-front"
 msgid "<strong>Unknown error.</strong> Please contact Support for assistance."
 msgstr ""
@@ -1791,52 +1791,52 @@ msgid "Invalid form configuration. Invalid \"rr, rra\" attributes. When \"rr\" (
 msgstr ""
 
 #: pro/src/includes/classes/gateways/paypal/paypal-sp-checkout-in.inc.php:101
-#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:734
+#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:738
 msgctxt "s2member-front"
 msgid "PayPal Checkout is not enabled."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/paypal/paypal-sp-checkout-in.inc.php:123
 #: pro/src/includes/classes/gateways/paypal/paypal-sp-checkout-in.inc.php:351
-#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:1014
+#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:1018
 msgctxt "s2member-front"
 msgid "<strong>Oops.</strong> Unable to verify the completed PayPal Checkout transaction. Please contact Support for assistance."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/paypal/paypal-sp-checkout-in.inc.php:158
-#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:759
+#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:763
 msgctxt "s2member-front"
 msgid "Invalid checkout form configuration."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/paypal/paypal-sp-checkout-in.inc.php:164
-#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:761
+#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:765
 msgctxt "s2member-front"
 msgid "Unable to validate this checkout request."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/paypal/paypal-sp-checkout-in.inc.php:170
-#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:763
+#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:767
 msgctxt "s2member-front"
 msgid "PayPal was not selected as the billing method."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/paypal/paypal-sp-checkout-in.inc.php:191
-#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:790
-#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:910
-#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:960
+#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:794
+#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:914
+#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:964
 msgctxt "s2member-front"
 msgid "Unable to prepare this checkout. Please try again."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/paypal/paypal-sp-checkout-in.inc.php:193
-#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:792
+#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:796
 msgctxt "s2member-front"
 msgid "Payment is no longer required for this checkout."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/paypal/paypal-sp-checkout-in.inc.php:218
-#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:813
+#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:817
 #: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:226
 #: pro/src/includes/classes/gateways/stripe/stripe-sp-checkout-in.inc.php:124
 msgctxt "s2member-front"
@@ -1863,12 +1863,12 @@ msgctxt "s2member-front"
 msgid "<strong>No Subscr. ID.</strong> Please contact Support for assistance."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:736
+#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:740
 msgctxt "s2member-front"
 msgid "Missing checkout form data. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:740
+#: pro/src/includes/classes/gateways/paypal/paypal-utilities.inc.php:744
 msgctxt "s2member-front"
 msgid "Unable to verify this checkout request. Please refresh the page and try again."
 msgstr ""
@@ -1880,8 +1880,8 @@ msgstr ""
 
 #: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:147
 #: pro/src/includes/classes/gateways/stripe/stripe-css-js.inc.php:85
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3166
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3643
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3524
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:4001
 msgctxt "s2member-front"
 msgid "The payment failed, please try again with a different card."
 msgstr ""
@@ -1899,22 +1899,22 @@ msgid "This checkout is already being processed. Please wait a moment and reload
 msgstr ""
 
 #: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:391
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:707
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1057
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1186
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:733
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1107
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1236
 #: pro/src/includes/classes/gateways/stripe/stripe-sp-checkout-in.inc.php:195
 msgctxt "s2member-front"
 msgid "Please submit a card."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:414
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:730
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:756
 msgctxt "s2member-front"
 msgid "The payment could not be completed. Please try again or contact Support."
 msgstr ""
 
 #: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:419
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:735
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:761
 msgctxt "s2member-front"
 msgid "Your subscription payment could not be verified. Please reload this page or contact Support."
 msgstr ""
@@ -1925,35 +1925,35 @@ msgid "<strong>Thank you.</strong> Your payment is still pending. Your access wi
 msgstr ""
 
 #: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:495
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:894
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:920
 msgctxt "s2member-front"
 msgid "<strong>Oops.</strong> A problem occurred while saving your pending payment details. Please contact Support for assistance."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:531
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:954
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:959
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:557
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1003
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1009
 msgctxt "s2member-front"
 msgid "<strong>Thank you.</strong> Your payment has been confirmed, but your account update is still processing. Access should be enabled shortly; please contact Support if it is not."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:562
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1119
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:588
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1169
 msgctxt "s2member-front"
 msgid "<strong>Thank you.</strong> Your account has been updated :-)"
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:867
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:893
 msgctxt "s2member-front"
 msgid "<strong>Thank you.</strong> Your account has been created, but your payment is still pending. Paid access will be enabled once payment is confirmed, usually within a few minutes, but it can take up to 24 hours. Please do not submit the form again; contact support if access is not enabled after 24 hours."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:912
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:938
 msgctxt "s2member-front"
 msgid "<strong>Oops.</strong> A problem occurred while resuming your payment. Please contact Support for assistance."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1373
+#: pro/src/includes/classes/gateways/stripe/stripe-checkout-in.inc.php:1423
 msgctxt "s2member-front"
 msgid "Unable to save your payment checkout. Please contact Support."
 msgstr ""
@@ -2010,183 +2010,183 @@ msgctxt "s2member-front"
 msgid "<strong>Oops.</strong> No Customer|Subscr. ID. Please contact Support for assistance."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:627
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:981
 msgctxt "s2member-front"
 msgid "Error: <strong>prepaid</strong> cards not accepted at this time. Please use a different card and try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:898
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:907
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:999
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1252
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1261
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1353
 msgctxt "s2member-front"
 msgid "Card authentication does not match this checkout. Please reload and try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:917
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1271
 msgctxt "s2member-front"
 msgid "Card authentication is not complete for this checkout. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:919
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1273
 msgctxt "s2member-front"
 msgid "The card used for authentication does not match this checkout. Please reload and try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:922
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1276
 msgctxt "s2member-front"
 msgid "Stripe has not saved the authenticated card for this checkout. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:960
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1314
 msgctxt "s2member-front"
 msgid "Your card was declined. Please try again with a different card."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:962
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1316
 msgctxt "s2member-front"
 msgid "Card authentication failed. Please try again with a different card."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:963
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1317
 msgctxt "s2member-front"
 msgid "Card authentication could not be confirmed. Please return to checkout and try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:985
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1339
 msgctxt "s2member-front"
 msgid "Unable to prepare card authentication. Please reload checkout and try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:987
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1341
 msgctxt "s2member-front"
 msgid "This card belongs to another Stripe customer."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:995
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1005
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1349
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1359
 msgctxt "s2member-front"
 msgid "Unable to prepare card authentication. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1011
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1365
 msgctxt "s2member-front"
 msgid "This checkout is awaiting authentication of a different card. Please finish or restart checkout."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1014
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1368
 msgctxt "s2member-front"
 msgid "Unable to update card authentication."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1017
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1371
 msgctxt "s2member-front"
 msgid "Unable to save card authentication for this checkout. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1023
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1377
 msgctxt "s2member-front"
 msgid "Card authentication did not complete. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1027
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1381
 msgctxt "s2member-front"
 msgid "Stripe did not attach the authenticated card to this customer. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1238
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1592
 msgctxt "s2member-front"
 msgid "Unable to prepare this subscription retry. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1251
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1605
 msgctxt "s2member-front"
 msgid "Unable to save the recovered Stripe checkout. Please contact Support."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1266
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1620
 msgctxt "s2member-front"
 msgid "This checkout has a pending initial payment from an earlier version. Please contact Support before retrying."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1937
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:1998
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2291
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2352
 msgctxt "s2member-front"
 msgid "<strong>Thank you.</strong> Your payment has been confirmed and your account has been updated."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2283
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2637
 msgctxt "s2member-front"
 msgid "Error code: <code>%1$s</code>. %2$s."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2286
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2640
 msgctxt "s2member-front"
 msgid "Invalid parameters to Stripe; please contact the site owner."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2289
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2643
 msgctxt "s2member-front"
 msgid "Invalid Stripe API keys; please contact the site owner."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2292
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2646
 msgctxt "s2member-front"
 msgid "Network communication failure with Stripe; please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2295
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2649
 msgctxt "s2member-front"
 msgid "Stripe API error; please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2297
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:2651
 msgctxt "s2member-front"
 msgid "Stripe error; please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3186
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3544
 msgctxt "s2member-front"
 msgid "Unable to prepare this payment retry. Please try again."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3346
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3587
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3638
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3704
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3945
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3996
 msgctxt "s2member-front"
 msgid "Action required: 3D Secure authorization."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3351
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3709
 msgctxt "s2member-front"
 msgid "Please try again with a different card."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3366
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3724
 msgctxt "s2member-front"
 msgid "The payment method could not be confirmed. Stripe returned status: %s."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3563
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3921
 msgctxt "s2member-front"
 msgid "Your payment is being verified. Please wait and reload this page."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3579
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3937
 msgctxt "s2member-front"
 msgid "Please wait while your payment is confirmed."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3590
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3948
 msgctxt "s2member-front"
 msgid "Your payment is still processing."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3591
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3949
 msgctxt "s2member-front"
 msgid "The payment has not been confirmed. Please try again with a card or contact Support."
 msgstr ""
 
-#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:3657
+#: pro/src/includes/classes/gateways/stripe/stripe-utilities.inc.php:4015
 msgctxt "s2member-front"
 msgid "The payment could not be completed. Stripe returned status: %s."
 msgstr ""
@@ -2251,7 +2251,7 @@ msgctxt "s2member-front"
 msgid "My Profile Summary"
 msgstr ""
 
-#: pro/src/includes/classes/reminders-in.inc.php:1463
+#: pro/src/includes/classes/reminders-in.inc.php:1457
 msgid "0 / non-recurring"
 msgstr ""
 
@@ -2577,12 +2577,12 @@ msgctxt "s2member-front"
 msgid "Retry card authentication"
 msgstr ""
 
-#: pro/src/includes/syscon.inc.php:362 src/includes/syscon.inc.php:764
+#: pro/src/includes/syscon.inc.php:363 src/includes/syscon.inc.php:765
 msgctxt "s2member-front"
 msgid "Congratulations! (your membership has been approved)"
 msgstr ""
 
-#: pro/src/includes/syscon.inc.php:363
+#: pro/src/includes/syscon.inc.php:364
 msgctxt "s2member-front"
 msgid ""
 "Thanks %%%%first_name%%%%! Your membership has been approved.\n"
@@ -2599,12 +2599,12 @@ msgid ""
 "%s"
 msgstr ""
 
-#: pro/src/includes/syscon.inc.php:364 src/includes/syscon.inc.php:770
+#: pro/src/includes/syscon.inc.php:365 src/includes/syscon.inc.php:771
 msgctxt "s2member-front"
 msgid "Thank You! (instructions for access)"
 msgstr ""
 
-#: pro/src/includes/syscon.inc.php:365
+#: pro/src/includes/syscon.inc.php:366
 msgctxt "s2member-front"
 msgid ""
 "Thanks %%%%first_name%%%%! \n"
@@ -2624,12 +2624,12 @@ msgid ""
 "%s"
 msgstr ""
 
-#: pro/src/includes/syscon.inc.php:366
+#: pro/src/includes/syscon.inc.php:367
 msgctxt "s2member-front"
 msgid "Renewal Reminder (Account Expires in %%%%eot_descriptive_time%%%%)"
 msgstr ""
 
-#: pro/src/includes/syscon.inc.php:367
+#: pro/src/includes/syscon.inc.php:368
 msgctxt "s2member-front"
 msgid ""
 "Hi %%%%first_name%%%%! \n"
@@ -4488,7 +4488,7 @@ msgctxt "s2member-front"
 msgid "as a Member"
 msgstr ""
 
-#: src/includes/classes/email-configs.inc.php:254
+#: src/includes/classes/email-configs.inc.php:271
 msgctxt "s2member-front"
 msgid ""
 "Your Username/Password for:\n"
@@ -4912,36 +4912,36 @@ msgctxt "s2member-front"
 msgid "<strong>ERROR</strong>: Max simultaneous logins for username: %1$s. Please wait %2$s and try again."
 msgstr ""
 
-#: src/includes/classes/menu-pages.inc.php:1021
-#: src/includes/classes/menu-pages.inc.php:1142
+#: src/includes/classes/menu-pages.inc.php:1074
+#: src/includes/classes/menu-pages.inc.php:1195
 msgid "Thanks — your message was sent. You’ll receive a copy by email."
 msgstr ""
 
-#: src/includes/classes/menu-pages.inc.php:1024
+#: src/includes/classes/menu-pages.inc.php:1077
 msgid "Sorry, your message could not be sent. Please try again."
 msgstr ""
 
-#: src/includes/classes/menu-pages.inc.php:1063
+#: src/includes/classes/menu-pages.inc.php:1116
 msgid "You do not have permission to send support requests from this page."
 msgstr ""
 
-#: src/includes/classes/menu-pages.inc.php:1074
+#: src/includes/classes/menu-pages.inc.php:1127
 msgid "Please provide a valid email address."
 msgstr ""
 
-#: src/includes/classes/menu-pages.inc.php:1077
+#: src/includes/classes/menu-pages.inc.php:1130
 msgid "Please describe how I can help."
 msgstr ""
 
-#: src/includes/classes/menu-pages.inc.php:1092
+#: src/includes/classes/menu-pages.inc.php:1145
 msgid "s2Member help request"
 msgstr ""
 
-#: src/includes/classes/menu-pages.inc.php:1131
+#: src/includes/classes/menu-pages.inc.php:1184
 msgid "Support mailbox is not configured correctly."
 msgstr ""
 
-#: src/includes/classes/menu-pages.inc.php:1140
+#: src/includes/classes/menu-pages.inc.php:1193
 msgid "Email could not be sent (mail server issue). Please try again or contact us directly."
 msgstr ""
 
@@ -4959,10 +4959,10 @@ msgstr ""
 
 #: src/includes/classes/paypal-return-in-no-tx-data.inc.php:68
 #: src/includes/classes/paypal-return-in-proxy-ty-email.inc.php:66
-#: src/includes/classes/paypal-return-in-subscr-modify-w-level.inc.php:191
-#: src/includes/classes/paypal-return-in-subscr-modify-w-level.inc.php:202
-#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:249
-#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:260
+#: src/includes/classes/paypal-return-in-subscr-modify-w-level.inc.php:192
+#: src/includes/classes/paypal-return-in-subscr-modify-w-level.inc.php:203
+#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:250
+#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:261
 #: src/includes/classes/paypal-return-in-wa-ccaps-wo-level.inc.php:151
 #: src/includes/classes/paypal-return-in-wa-ccaps-wo-level.inc.php:162
 #: src/includes/classes/paypal-return-in-wa-ccaps-wo-level.inc.php:173
@@ -4985,55 +4985,55 @@ msgctxt "s2member-front"
 msgid "Continue (Click Here)"
 msgstr ""
 
-#: src/includes/classes/paypal-return-in-subscr-modify-w-level.inc.php:179
-#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:237
+#: src/includes/classes/paypal-return-in-subscr-modify-w-level.inc.php:180
+#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:238
 msgctxt "s2member-front"
 msgid "Thank you! You've been updated to:"
 msgstr ""
 
-#: src/includes/classes/paypal-return-in-subscr-modify-w-level.inc.php:180
-#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:238
+#: src/includes/classes/paypal-return-in-subscr-modify-w-level.inc.php:181
+#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:239
 #: src/includes/classes/paypal-return-in-wa-ccaps-wo-level.inc.php:140
 msgctxt "s2member-front"
 msgid "Please Log Back In (Click Here)"
 msgstr ""
 
-#: src/includes/classes/paypal-return-in-subscr-modify-w-level.inc.php:190
-#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:248
+#: src/includes/classes/paypal-return-in-subscr-modify-w-level.inc.php:191
+#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:249
 msgctxt "s2member-front"
 msgid "<strong>ERROR:</strong> Unable to modify Subscription.<br />Please contact Support for assistance.<br /><br />The existing User ID is associated with an Administrator. Stopping here. Otherwise, an Administrator could lose access. Please make sure that you are NOT logged in as an Administrator while testing."
 msgstr ""
 
-#: src/includes/classes/paypal-return-in-subscr-modify-w-level.inc.php:201
-#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:259
+#: src/includes/classes/paypal-return-in-subscr-modify-w-level.inc.php:202
+#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:260
 msgctxt "s2member-front"
 msgid "<strong>ERROR:</strong> Unable to modify Subscription.<br />Please contact Support for assistance.<br /><br />Could not get the existing User ID from the DB."
 msgstr ""
 
-#: src/includes/classes/paypal-return-in-subscr-modify-w-level.inc.php:212
-#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:364
+#: src/includes/classes/paypal-return-in-subscr-modify-w-level.inc.php:213
+#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:365
 #: src/includes/classes/paypal-return-in-wa-ccaps-wo-level.inc.php:183
 #: src/includes/classes/paypal-return-in-web-accept-sp.inc.php:136
 msgctxt "s2member-front"
 msgid "Thank you! Please check your email for further details regarding your purchase."
 msgstr ""
 
-#: src/includes/classes/paypal-return-in-subscr-modify-w-level.inc.php:213
-#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:365
+#: src/includes/classes/paypal-return-in-subscr-modify-w-level.inc.php:214
+#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:366
 #: src/includes/classes/paypal-return-in-wa-ccaps-wo-level.inc.php:184
 #: src/includes/classes/paypal-return-in-web-accept-sp.inc.php:137
 msgctxt "s2member-front"
 msgid "Return to Home Page"
 msgstr ""
 
-#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:325
-#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:348
+#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:326
+#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:349
 msgctxt "s2member-front"
 msgid "<strong>Thank you! Your account has been approved.<br />The next step is to Register a Username for immediate access.</strong>"
 msgstr ""
 
-#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:326
-#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:349
+#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:327
+#: src/includes/classes/paypal-return-in-subscr-or-wa-w-level.inc.php:350
 msgctxt "s2member-front"
 msgid "Please Register Now (Click Here)"
 msgstr ""
@@ -5756,14 +5756,14 @@ msgstr ""
 
 #: src/includes/menu-pages/paypal-ops.inc.php:466
 #: src/includes/menu-pages/paypal-ops.inc.php:467
-#: src/includes/menu-pages/paypal-ops.inc.php:636
-#: src/includes/menu-pages/paypal-ops.inc.php:637
+#: src/includes/menu-pages/paypal-ops.inc.php:642
+#: src/includes/menu-pages/paypal-ops.inc.php:643
 msgid "Test Credentials"
 msgstr ""
 
 #: src/includes/menu-pages/paypal-ops.inc.php:467
-#: src/includes/menu-pages/paypal-ops.inc.php:502
-#: src/includes/menu-pages/paypal-ops.inc.php:516
+#: src/includes/menu-pages/paypal-ops.inc.php:508
+#: src/includes/menu-pages/paypal-ops.inc.php:522
 msgid "Save Live credentials first."
 msgstr ""
 
@@ -5771,151 +5771,151 @@ msgstr ""
 msgid "Verifies your Live Client ID/Secret by requesting an access token."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:490
+#: src/includes/menu-pages/paypal-ops.inc.php:496
 msgid "From your PayPal app webhook settings (Live)."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:498
-#: src/includes/menu-pages/paypal-ops.inc.php:500
-#: src/includes/menu-pages/paypal-ops.inc.php:502
-#: src/includes/menu-pages/paypal-ops.inc.php:668
-#: src/includes/menu-pages/paypal-ops.inc.php:670
-#: src/includes/menu-pages/paypal-ops.inc.php:672
+#: src/includes/menu-pages/paypal-ops.inc.php:504
+#: src/includes/menu-pages/paypal-ops.inc.php:506
+#: src/includes/menu-pages/paypal-ops.inc.php:508
+#: src/includes/menu-pages/paypal-ops.inc.php:677
+#: src/includes/menu-pages/paypal-ops.inc.php:679
+#: src/includes/menu-pages/paypal-ops.inc.php:681
 msgid "Create/Update Webhook"
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:500
-#: src/includes/menu-pages/paypal-ops.inc.php:514
-#: src/includes/menu-pages/paypal-ops.inc.php:670
-#: src/includes/menu-pages/paypal-ops.inc.php:684
+#: src/includes/menu-pages/paypal-ops.inc.php:506
+#: src/includes/menu-pages/paypal-ops.inc.php:520
+#: src/includes/menu-pages/paypal-ops.inc.php:679
+#: src/includes/menu-pages/paypal-ops.inc.php:693
 msgid "HTTPS required."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:505
-#: src/includes/menu-pages/paypal-ops.inc.php:675
-msgid "Registers or updates your webhook URL and required events with PayPal (HTTPS required)."
-msgstr ""
-
-#: src/includes/menu-pages/paypal-ops.inc.php:505
-#: src/includes/menu-pages/paypal-ops.inc.php:675
-msgid "If your site URL changes, re-run Create/Update Webhook to update the callback URL at PayPal."
-msgstr ""
-
-#: src/includes/menu-pages/paypal-ops.inc.php:512
-#: src/includes/menu-pages/paypal-ops.inc.php:514
-#: src/includes/menu-pages/paypal-ops.inc.php:516
-#: src/includes/menu-pages/paypal-ops.inc.php:518
-#: src/includes/menu-pages/paypal-ops.inc.php:682
+#: src/includes/menu-pages/paypal-ops.inc.php:511
 #: src/includes/menu-pages/paypal-ops.inc.php:684
-#: src/includes/menu-pages/paypal-ops.inc.php:686
-#: src/includes/menu-pages/paypal-ops.inc.php:688
+msgid "Creates a webhook or adds missing required events to the matching webhook (HTTPS required)."
+msgstr ""
+
+#: src/includes/menu-pages/paypal-ops.inc.php:511
+#: src/includes/menu-pages/paypal-ops.inc.php:684
+msgid "If your site URL changes, review the webhook URL in PayPal before re-running Create/Update Webhook."
+msgstr ""
+
+#: src/includes/menu-pages/paypal-ops.inc.php:518
+#: src/includes/menu-pages/paypal-ops.inc.php:520
+#: src/includes/menu-pages/paypal-ops.inc.php:522
+#: src/includes/menu-pages/paypal-ops.inc.php:524
+#: src/includes/menu-pages/paypal-ops.inc.php:691
+#: src/includes/menu-pages/paypal-ops.inc.php:693
+#: src/includes/menu-pages/paypal-ops.inc.php:695
+#: src/includes/menu-pages/paypal-ops.inc.php:697
 msgid "Test Webhook Endpoint"
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:518
+#: src/includes/menu-pages/paypal-ops.inc.php:524
 msgid "Set a Live Webhook ID first (or use Create/Update Webhook)."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:521
-#: src/includes/menu-pages/paypal-ops.inc.php:691
+#: src/includes/menu-pages/paypal-ops.inc.php:527
+#: src/includes/menu-pages/paypal-ops.inc.php:700
 msgid "Reachability-only check. Use real webhooks for end-to-end verification."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:522
-#: src/includes/menu-pages/paypal-ops.inc.php:692
+#: src/includes/menu-pages/paypal-ops.inc.php:528
+#: src/includes/menu-pages/paypal-ops.inc.php:701
 msgid "Test URL: "
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:530
-#: src/includes/menu-pages/paypal-ops.inc.php:700
+#: src/includes/menu-pages/paypal-ops.inc.php:536
+#: src/includes/menu-pages/paypal-ops.inc.php:709
 msgid "Webhook URL:"
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:531
-#: src/includes/menu-pages/paypal-ops.inc.php:701
+#: src/includes/menu-pages/paypal-ops.inc.php:537
+#: src/includes/menu-pages/paypal-ops.inc.php:710
 msgid "Note: PayPal requires an HTTPS (SSL) webhook URL."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:547
+#: src/includes/menu-pages/paypal-ops.inc.php:553
 msgid "Warning: Your WordPress Site URL/Home URL is currently not configured for HTTPS. PayPal may reject webhook creation and delivery until your site supports SSL and your Site URL uses https://."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:555
+#: src/includes/menu-pages/paypal-ops.inc.php:561
 msgid "Warning: Your HTTPS endpoint could not be reached from this server. This often indicates SSL/TLS or virtual-host configuration issues; PayPal webhooks may not be delivered successfully."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:557
+#: src/includes/menu-pages/paypal-ops.inc.php:563
 msgid "Warning: Your HTTPS endpoint appears to redirect to a hosting default page (cgi-sys/defaultwebpage.cgi). This suggests SSL/virtual-host configuration issues; PayPal webhooks may not be delivered successfully."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:559
+#: src/includes/menu-pages/paypal-ops.inc.php:565
 msgid "Warning: Server-side probe to your HTTPS endpoint returned HTTP %1$s. This can be caused by SSL/virtual-host configuration issues, but it can also be a false negative due to security rules that block loopback requests. Use the “Test Webhook Endpoint” link and PayPal's webhook simulator to confirm external reachability."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:563
-#: src/includes/menu-pages/paypal-ops.inc.php:704
+#: src/includes/menu-pages/paypal-ops.inc.php:569
+#: src/includes/menu-pages/paypal-ops.inc.php:713
 msgid "Required Events:"
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:565
-#: src/includes/menu-pages/paypal-ops.inc.php:706
+#: src/includes/menu-pages/paypal-ops.inc.php:571
+#: src/includes/menu-pages/paypal-ops.inc.php:715
 msgid "Tip: Use PayPal's Webhooks Events dashboard to view and re-deliver webhook events while testing."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:565
-#: src/includes/menu-pages/paypal-ops.inc.php:706
+#: src/includes/menu-pages/paypal-ops.inc.php:571
+#: src/includes/menu-pages/paypal-ops.inc.php:715
 msgid "Open Events Dashboard"
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:568
-#: src/includes/menu-pages/paypal-ops.inc.php:709
+#: src/includes/menu-pages/paypal-ops.inc.php:574
+#: src/includes/menu-pages/paypal-ops.inc.php:718
 msgid "Disabled: PayPal webhooks require a working HTTPS (SSL) endpoint on this domain."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:570
+#: src/includes/menu-pages/paypal-ops.inc.php:576
 msgid "Plan/Product Cache (Live)"
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:577
-#: src/includes/menu-pages/paypal-ops.inc.php:578
-#: src/includes/menu-pages/paypal-ops.inc.php:718
-#: src/includes/menu-pages/paypal-ops.inc.php:719
+#: src/includes/menu-pages/paypal-ops.inc.php:583
+#: src/includes/menu-pages/paypal-ops.inc.php:584
+#: src/includes/menu-pages/paypal-ops.inc.php:727
+#: src/includes/menu-pages/paypal-ops.inc.php:728
 msgid "Clear Plan/Product Cache"
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:578
-#: src/includes/menu-pages/paypal-ops.inc.php:719
+#: src/includes/menu-pages/paypal-ops.inc.php:584
+#: src/includes/menu-pages/paypal-ops.inc.php:728
 msgid "Cache is already empty."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:581
-#: src/includes/menu-pages/paypal-ops.inc.php:722
+#: src/includes/menu-pages/paypal-ops.inc.php:587
+#: src/includes/menu-pages/paypal-ops.inc.php:731
 msgid "Clears the local PayPal Checkout Product/Plan ID cache (used to avoid creating duplicates). Existing subscriptions are unaffected. Next checkout will create new Products/Plans as needed. Current cache: %1$s plan(s), %2$s product(s)."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:637
-#: src/includes/menu-pages/paypal-ops.inc.php:672
-#: src/includes/menu-pages/paypal-ops.inc.php:686
+#: src/includes/menu-pages/paypal-ops.inc.php:643
+#: src/includes/menu-pages/paypal-ops.inc.php:681
+#: src/includes/menu-pages/paypal-ops.inc.php:695
 msgid "Save Sandbox credentials first."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:640
+#: src/includes/menu-pages/paypal-ops.inc.php:646
 msgid "Verifies your Sandbox Client ID/Secret by requesting an access token."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:660
+#: src/includes/menu-pages/paypal-ops.inc.php:669
 msgid "From your PayPal app webhook settings (Sandbox)."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:688
+#: src/includes/menu-pages/paypal-ops.inc.php:697
 msgid "Set a Sandbox Webhook ID first (or use Create/Update Webhook)."
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:711
+#: src/includes/menu-pages/paypal-ops.inc.php:720
 msgid "Plan/Product Cache (Sandbox)"
 msgstr ""
 
-#: src/includes/menu-pages/paypal-ops.inc.php:747
+#: src/includes/menu-pages/paypal-ops.inc.php:756
 msgid "These account details are also required for PayPal Checkout. Use the merchant account associated with your REST app, not the buyer account. Keep the configured merchant identity consistent so payment notification retries can be recognized. Keep any existing classic API credentials configured if you still use legacy PayPal integrations or manage existing legacy subscriptions."
 msgstr ""
 
@@ -6046,17 +6046,17 @@ msgctxt "s2member-front"
 msgid "every %s-day period"
 msgstr ""
 
-#: src/includes/syscon.inc.php:759
+#: src/includes/syscon.inc.php:760
 msgctxt "s2member-front"
 msgid "Yes, I want to receive updates via email."
 msgstr ""
 
-#: src/includes/syscon.inc.php:760
+#: src/includes/syscon.inc.php:761
 msgctxt "s2member-front"
 msgid "[%s] Username/Password"
 msgstr ""
 
-#: src/includes/syscon.inc.php:761
+#: src/includes/syscon.inc.php:762
 msgctxt "s2member-front"
 msgid ""
 "Your Username/Password for: \n"
@@ -6068,12 +6068,12 @@ msgid ""
 "%%%%wp_login_url%%%%"
 msgstr ""
 
-#: src/includes/syscon.inc.php:762
+#: src/includes/syscon.inc.php:763
 msgctxt "s2member-front"
 msgid "[%s] New User Registration"
 msgstr ""
 
-#: src/includes/syscon.inc.php:763
+#: src/includes/syscon.inc.php:764
 msgctxt "s2member-front"
 msgid ""
 "New User Registration on your site: \n"
@@ -6085,7 +6085,7 @@ msgid ""
 "IP Address: %%%%user_ip%%%%"
 msgstr ""
 
-#: src/includes/syscon.inc.php:765
+#: src/includes/syscon.inc.php:766
 msgctxt "s2member-front"
 msgid ""
 "Thanks %%%%first_name%%%%! Your membership has been approved.\n"
@@ -6101,12 +6101,12 @@ msgid ""
 "%s"
 msgstr ""
 
-#: src/includes/syscon.inc.php:766 src/includes/syscon.inc.php:768
+#: src/includes/syscon.inc.php:767 src/includes/syscon.inc.php:769
 msgctxt "s2member-front"
 msgid "Thank you! Your account has been updated."
 msgstr ""
 
-#: src/includes/syscon.inc.php:767 src/includes/syscon.inc.php:769
+#: src/includes/syscon.inc.php:768 src/includes/syscon.inc.php:770
 msgctxt "s2member-front"
 msgid ""
 "Thanks %%%%first_name%%%%! Your account now has access to: %%%%item_name%%%%.\n"
@@ -6117,7 +6117,7 @@ msgid ""
 "%s"
 msgstr ""
 
-#: src/includes/syscon.inc.php:771
+#: src/includes/syscon.inc.php:772
 msgctxt "s2member-front"
 msgid ""
 "Thanks %%%%first_name%%%%! \n"
@@ -6134,37 +6134,37 @@ msgid ""
 "%s"
 msgstr ""
 
-#: src/includes/syscon.inc.php:772
+#: src/includes/syscon.inc.php:773
 msgctxt "s2member-front"
 msgid "Free Subscriber"
 msgstr ""
 
-#: src/includes/syscon.inc.php:773
+#: src/includes/syscon.inc.php:774
 msgctxt "s2member-front"
 msgid "Bronze Member"
 msgstr ""
 
-#: src/includes/syscon.inc.php:774
+#: src/includes/syscon.inc.php:775
 msgctxt "s2member-front"
 msgid "Silver Member"
 msgstr ""
 
-#: src/includes/syscon.inc.php:775
+#: src/includes/syscon.inc.php:776
 msgctxt "s2member-front"
 msgid "Gold Member"
 msgstr ""
 
-#: src/includes/syscon.inc.php:776
+#: src/includes/syscon.inc.php:777
 msgctxt "s2member-front"
 msgid "Platinum Member"
 msgstr ""
 
-#: src/includes/syscon.inc.php:781
+#: src/includes/syscon.inc.php:782
 msgctxt "s2member-front"
 msgid "Level %s Member"
 msgstr ""
 
-#: src/includes/syscon.inc.php:793
+#: src/includes/syscon.inc.php:794
 msgctxt "s2member-front recaptcha-lang-code"
 msgid "en"
 msgstr ""

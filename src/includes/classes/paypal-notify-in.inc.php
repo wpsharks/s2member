@@ -248,16 +248,31 @@ if(!class_exists('c_ws_plugin__s2member_paypal_notify_in'))
 					else if(!$recipient_verified)
 						$paypal['s2member_log'][] = 'Unable to verify the PayPal payment recipient against this site\'s configured PayPal account. No membership action was taken.';
 
-					else if(!empty($paypal['txn_type']) && preg_match('/^recurring_payment_profile_cancel$/i', $paypal['txn_type']))
-					{
-						$paypal['s2member_log'][] = 'Transaction type (`recurring_payment_profile_cancel`), but there is no match to an existing account; so verification of `$_SERVER["HTTP_HOST"]` was not possible.';
-						$paypal['s2member_log'][] = 'It\'s likely this account was just upgraded/downgraded by s2Member Pro; so the Subscr. ID has probably been updated on-site; nothing to worry about here.';
-					}
-					else if(!empty($paypal['txn_type']) && preg_match('/^recurring_/i', $paypal['txn_type'])) // Otherwise, is this a ^recurring_ txn_type?
-						$paypal['s2member_log'][] = 'Transaction type (`^recurring_?`), but there is no match to an existing account; so verification of `$_SERVER["HTTP_HOST"]` was not possible.';
 
-					else // Else, use the default ``$_SERVER['HTTP_HOST']`` error.
-						$paypal['s2member_log'][] = 'Unable to verify `$_SERVER["HTTP_HOST"]`. Please check the `custom` value in your Button Code. It MUST start with your domain name.';
+					else
+					{
+						//261221.0800 Keep legacy custom-domain validation unchanged, but surface authenticated notifications for an exact known subscription instead of silently losing the association.
+						$_review_subscr_id = !empty($paypal['subscr_id']) ? (string)$paypal['subscr_id'] : (!empty($paypal['recurring_payment_id']) ? (string)$paypal['recurring_payment_id'] : (!empty($paypal['mp_id']) ? (string)$paypal['mp_id'] : ''));
+						$_review_user_id = $_review_subscr_id !== '' ? (int)c_ws_plugin__s2member_utils_users::get_user_id_with($_review_subscr_id) : 0;
+						if($_review_user_id)
+						{
+							$_review_reason = empty($paypal['custom']) ? 'custom_missing' : 'custom_domain_mismatch';
+							c_ws_plugin__s2member_utils_users::set_user_subscription_review($_review_user_id, (string)$paypal['subscr_gateway'], $_review_subscr_id, array('reason' => $_review_reason, 'custom' => (string)$paypal['custom'], 'txn_type' => !empty($paypal['txn_type']) ? (string)$paypal['txn_type'] : ''));
+							$paypal['s2member_log'][] = 'Authenticated notification matched an existing subscription ID but failed custom-domain validation; flagged for administrator review. No membership action was taken.';
+						}
+
+						if($_review_user_id)
+							$paypal['s2member_log'][] = 'Originating domain validation failed for a notification whose subscription ID matches an existing account.';
+						else if(!empty($paypal['txn_type']) && preg_match('/^recurring_payment_profile_cancel$/i', $paypal['txn_type']))
+						{
+							$paypal['s2member_log'][] = 'Transaction type (`recurring_payment_profile_cancel`), but there is no match to an existing account; so verification of `$_SERVER["HTTP_HOST"]` was not possible.';
+							$paypal['s2member_log'][] = 'It\'s likely this account was just upgraded/downgraded by s2Member Pro; so the Subscr. ID has probably been updated on-site; nothing to worry about here.';
+						}
+						else if(!empty($paypal['txn_type']) && preg_match('/^recurring_/i', $paypal['txn_type']))
+							$paypal['s2member_log'][] = 'Transaction type (`^recurring_?`), but there is no match to an existing account; so verification of `$_SERVER["HTTP_HOST"]` was not possible.';
+						else
+							$paypal['s2member_log'][] = 'Unable to verify `$_SERVER["HTTP_HOST"]`. Please check the `custom` value in your Button Code. It MUST start with your domain name.';
+					}
 				}
 				else // Extensive log reporting here. This is an area where many site owners find trouble. Depending on server configuration; remote HTTPS connections may fail.
 				{

@@ -169,7 +169,8 @@ if (!class_exists ('c_ws_plugin__s2member_email_configs'))
 							// Reduces `"Name" <email>`, to just an email address *(for best cross-platform compatibility across various MTAs)*.
 							// Also works around bug in PHP versions prior to fix in 5.2.11. See bug report: <https://bugs.php.net/bug.php?id=28038>.
 							// Also supplements WordPress. WordPress currently does NOT support semicolon `;` delimitation, s2Member does.
-							$array['to'] = implode (',', c_ws_plugin__s2member_utils_strings::parse_emails ($array['to']));
+							//261217.0335 This hook also handles other plugins' mail. Preserve its list formatting and leave validation to their mail transport.
+							$array['to'] = implode (',', c_ws_plugin__s2member_utils_strings::parse_emails ($array['to'], FALSE));
 
 						return apply_filters('ws_plugin__s2member_after_email_filter', $array, get_defined_vars ());
 					}
@@ -243,6 +244,22 @@ if (!class_exists ('c_ws_plugin__s2member_email_configs'))
 								$email_configs_were_on = c_ws_plugin__s2member_email_configs::email_config_status ();
 								c_ws_plugin__s2member_email_configs::email_config_release ();
 
+								$role = c_ws_plugin__s2member_user_access::user_access_role($user);
+								$label = c_ws_plugin__s2member_user_access::user_access_label($user);
+								$level = c_ws_plugin__s2member_user_access::user_access_level($user);
+								$ccaps = implode(',', c_ws_plugin__s2member_user_access::user_access_ccaps($user));
+
+								//261216.0809 Use the selected membership in both emails while Stripe keeps this account at Level 0 pending payment.
+								if(!empty($GLOBALS['ws_plugin__s2member_new_user_notification_access']) && is_array($GLOBALS['ws_plugin__s2member_new_user_notification_access'])
+								   && isset($GLOBALS['ws_plugin__s2member_new_user_notification_access']['user_id']) && (int)$GLOBALS['ws_plugin__s2member_new_user_notification_access']['user_id'] === (int)$user_id)
+								{
+									$notification_access = $GLOBALS['ws_plugin__s2member_new_user_notification_access'];
+									$level = isset($notification_access['level']) && is_numeric($notification_access['level']) ? (int)$notification_access['level'] : $level;
+									$role  = ($level > 0) ? 's2member_level'.$level : 'subscriber';
+									$label = isset($GLOBALS['WS_PLUGIN__']['s2member']['o']['level'.$level.'_label']) ? (string)$GLOBALS['WS_PLUGIN__']['s2member']['o']['level'.$level.'_label'] : $label;
+									$ccaps = isset($notification_access['ccaps']) ? (string)$notification_access['ccaps'] : $ccaps;
+								}
+
 								if (in_array('user', $notify, true)
 
 									// Exclude custom password generated via `wp-login.php` or BP.
@@ -278,11 +295,6 @@ if (!class_exists ('c_ws_plugin__s2member_email_configs'))
 
 										$fields = get_user_option ('s2member_custom_fields', $user_id);
 										$custom = get_user_option ('s2member_custom', $user_id);
-
-										$role = c_ws_plugin__s2member_user_access::user_access_role($user);
-										$label = c_ws_plugin__s2member_user_access::user_access_label($user);
-										$level = c_ws_plugin__s2member_user_access::user_access_level($user);
-										$ccaps = implode(',', c_ws_plugin__s2member_user_access::user_access_ccaps($user));
 
 										$user->user_email = ($user_email) ? $user_email : $user->user_email;
 										$user_full_name = trim ($user->first_name . ' ' . $user->last_name);
@@ -328,22 +340,6 @@ if (!class_exists ('c_ws_plugin__s2member_email_configs'))
 										$fields = get_user_option ('s2member_custom_fields', $user_id);
 										$custom = get_user_option ('s2member_custom', $user_id);
 
-										$role = c_ws_plugin__s2member_user_access::user_access_role($user);
-										$label = c_ws_plugin__s2member_user_access::user_access_label($user);
-										$level = c_ws_plugin__s2member_user_access::user_access_level($user);
-										$ccaps = implode(',', c_ws_plugin__s2member_user_access::user_access_ccaps($user));
-
-										//261002.0228 A pending gateway signup may safely hold the account at Level 0; let the admin notification describe the access actually being purchased.
-										if(!empty($GLOBALS['ws_plugin__s2member_new_user_notification_access']) && is_array($GLOBALS['ws_plugin__s2member_new_user_notification_access'])
-										   && isset($GLOBALS['ws_plugin__s2member_new_user_notification_access']['user_id']) && (int)$GLOBALS['ws_plugin__s2member_new_user_notification_access']['user_id'] === (int)$user_id)
-										{
-											$notification_access = $GLOBALS['ws_plugin__s2member_new_user_notification_access'];
-											$level = isset($notification_access['level']) && is_numeric($notification_access['level']) ? (int)$notification_access['level'] : $level;
-											$role  = ($level > 0) ? 's2member_level'.$level : 'subscriber';
-											$label = isset($GLOBALS['WS_PLUGIN__']['s2member']['o']['level'.$level.'_label']) ? (string)$GLOBALS['WS_PLUGIN__']['s2member']['o']['level'.$level.'_label'] : $label;
-											$ccaps = isset($notification_access['ccaps']) ? (string)$notification_access['ccaps'] : $ccaps;
-										}
-
 										$user->user_email = ($user_email) ? $user_email : $user->user_email;
 										$user_full_name = trim ($user->first_name . ' ' . $user->last_name);
 										$user_ip = c_ws_plugin__s2member_utils_ip::current();
@@ -360,18 +356,23 @@ if (!class_exists ('c_ws_plugin__s2member_email_configs'))
 											}
 										}
 
-										//261117.1457 Build the same trusted token map for admin recipients, subject and body.
-										$email_values = c_ws_plugin__s2member_utils_strings::member_notification_values(array(
+										//261217.0126 Preserve all profile data in the content. Limit only the fields used to address the admin notice.
+										$admin_values = array(
 											'wp_login_url' => wp_login_url(), 'role' => $role, 'label' => $label,
 											'level' => $level, 'ccaps' => $ccaps,
 											'user_first_name' => $user->first_name, 'user_last_name' => $user->last_name,
 											'user_full_name' => $user_full_name, 'user_email' => $user->user_email,
 											'user_login' => $user->user_login, 'user_pass' => $user_pass,
 											'user_ip' => $user_ip, 'user_id' => $user_id,
-									), $custom, $fields);
+										);
+										$email_values = c_ws_plugin__s2member_utils_strings::member_notification_values($admin_values, $custom, $fields);
+										$recipient_fields = array();
+										foreach((array)$fields as $field_key => $field_value)
+											$recipient_fields[$field_key] = c_ws_plugin__s2member_utils_strings::valid_email_recipient_field($field_value) ? $field_value : '';
+										$recipient_values = c_ws_plugin__s2member_utils_strings::member_notification_values($admin_values, $custom, $recipient_fields);
 										$email_html = !empty($GLOBALS['WS_PLUGIN__']['s2member']['o']['html_emails_enabled']);
 										$rec = trim(c_ws_plugin__s2member_utils_strings::fill_paypal_template_once(
-											$GLOBALS['WS_PLUGIN__']['s2member']['o']['new_user_admin_email_recipients'], $email_values, 'recipient'));
+											$GLOBALS['WS_PLUGIN__']['s2member']['o']['new_user_admin_email_recipients'], $recipient_values, 'recipient'));
 										$sbj = trim(c_ws_plugin__s2member_utils_strings::fill_paypal_template_once(
 											$GLOBALS['WS_PLUGIN__']['s2member']['o']['new_user_admin_email_subject'], $email_values, 'subject'));
 										$msg = trim(c_ws_plugin__s2member_utils_strings::fill_paypal_template_once(

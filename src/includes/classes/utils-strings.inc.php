@@ -474,10 +474,11 @@ if(!class_exists('c_ws_plugin__s2member_utils_strings'))
 		 * @since 111009
 		 *
 		 * @param string|array $value Input string or an array is also fine.
+		 * @param bool $validate 261217.0335 Validate s2Member recipients before sending. The site-wide mail filter only parses.
 		 *
 		 * @return array Array of parsed email addresses.
 		 */
-		public static function parse_emails($value = '')
+		public static function parse_emails($value = '', $validate = TRUE)
 		{
 			if(is_array($value)) /* Handles all types of arrays.
 				Note, we do NOT use ``array_map()`` here, because multiple args to ``array_map()`` causes a loss of string keys.
@@ -485,16 +486,17 @@ if(!class_exists('c_ws_plugin__s2member_utils_strings'))
 			{
 				$emails = array(); // Initialize array.
 				foreach($value as $v) // Loop through array.
-					$emails = array_merge($emails, c_ws_plugin__s2member_utils_strings::parse_emails($v));
+					$emails = array_merge($emails, c_ws_plugin__s2member_utils_strings::parse_emails($v, $validate));
 				return $emails; // Return array.
 			}
 			$delimiter = (strpos((string)$value, ';') !== FALSE) ? ';' : ',';
 			foreach(c_ws_plugin__s2member_utils_strings::trim_deep(preg_split('/'.preg_quote($delimiter, '/').'+/', (string)$value)) as $section)
 			{
 				if(preg_match('/\<(.+?)\>/', $section, $m) && strpos($m[1], '@') !== FALSE)
-					$emails[] = $m[1]; // Email inside <brackets>.
+					$section = $validate ? trim($m[1]) : $m[1];
 
-				else if(strpos($section, '@') !== FALSE)
+				//261217.0335 Check the final address after replacements and name removal. Keep other recipients in their original order.
+				if(strpos($section, '@') !== FALSE && (!$validate || is_email($section)))
 					$emails[] = $section;
 			}
 			return (!empty($emails)) ? $emails : array();
@@ -1012,6 +1014,9 @@ if(!class_exists('c_ws_plugin__s2member_utils_strings'))
 			$profile_groups = array(
 				'subscr-modify-w-level-5-msg',
 				'subscr-modify-w-level-4-url',
+				'subscr-modify-w-level-3-msg',
+				'subscr-modify-w-level-2-sbj',
+				'subscr-modify-w-level-1-rec',
 				'subscr-or-rp-cancellation-w-level-2-msg',
 				'subscr-or-rp-cancellation-w-level-1-url',
 				'subscr-or-rp-eots-w-level-4-msg',
@@ -1028,26 +1033,33 @@ if(!class_exists('c_ws_plugin__s2member_utils_strings'))
 				'wa-ccaps-wo-level-6-msg',
 				'wa-ccaps-wo-level-5-url',
 				'wa-ccaps-wo-level-4-url',
+				'wa-ccaps-wo-level-3-msg',
+				'wa-ccaps-wo-level-2-sbj',
+				'wa-ccaps-wo-level-1-rec',
 			);
-			if(in_array($group, $profile_groups, TRUE) && isset($locals['fields']) && is_array($locals['fields']))
+
+			//261217.0056 Delayed Stripe signups share this handler. Keep their signup templates separate from member modifications.
+			if(isset($locals['notification_type']) && $locals['notification_type'] === 'modification')
 			{
-				foreach($locals['fields'] as $key => $value)
-				{
-					if(is_string($key) && !array_key_exists(strtolower($key), $values))
-					{
-						$values[strtolower($key)] = maybe_serialize($value);
-					}
-				}
+				$profile_groups[] = 'subscr-or-wa-w-level-3-msg';
+				$profile_groups[] = 'subscr-or-wa-w-level-2-sbj';
+				$profile_groups[] = 'subscr-or-wa-w-level-1-rec';
 			}
 
+			//261217.0056 paypal_template_values() already merged saved fields without overwriting built-in codes. Only authorize their names here.
 			if(in_array($group, $profile_groups, TRUE) && isset($locals['fields']) && is_array($locals['fields']))
 			{
-				foreach($locals['fields'] as $key => $unused)
+				$recipient = substr($group, -4) === '-rec';
+				foreach($locals['fields'] as $key => $value)
 				{
-					if(is_string($key))
-					{
-						$allowed[] = strtolower($key);
-					}
+					if(!is_string($key)) continue;
+					$key = strtolower($key);
+
+					//261217.0126 Check the original field before serialization and authorize only its own mapped value.
+					if($recipient && (!self::valid_email_recipient_field($value) || !isset($values[$key]) || (string)$values[$key] !== (string)$value))
+						continue;
+
+					$allowed[] = $key;
 				}
 			}
 
@@ -1055,6 +1067,13 @@ if(!class_exists('c_ws_plugin__s2member_utils_strings'))
 			foreach(explode('|', isset($paypal['custom']) ? (string)$paypal['custom'] : '') as $i => $unused)
 				$allowed[] = 'cv'.$i;
 			return array_intersect_key($values, array_fill_keys($allowed, TRUE));
+		}
+
+		//261217.0126 A profile field can supply a name or one address. The template controls separators and address brackets.
+		public static function valid_email_recipient_field($value)
+		{
+			return is_scalar($value) && !preg_match('/[\x00-\x1F\x7F,;<>]/', (string)$value)
+				&& (strpos((string)$value, '@') === FALSE || is_email(trim((string)$value)));
 		}
 
 		/**

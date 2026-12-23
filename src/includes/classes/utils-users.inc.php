@@ -585,6 +585,48 @@ if(!class_exists('c_ws_plugin__s2member_utils_users'))
 			return $unknown;
 		}
 
+		//261220.2131 Recover the last confirmed paid term even after PayPal has marked a Classic profile cancelled.
+		// The caller adds grace once. Do not infer a period from missing billing terms.
+		private static function paypal_last_paid_term_end($profile, $now)
+		{
+			if(empty($profile['LASTPAYMENTDATE']) || empty($profile['BILLINGPERIOD']) || empty($profile['BILLINGFREQUENCY'])
+				|| (isset($profile['LASTPAYMENTAMT']) && (!is_numeric($profile['LASTPAYMENTAMT']) || (float)$profile['LASTPAYMENTAMT'] <= 0))
+				|| (isset($profile['OUTSTANDINGBALANCE']) && (!is_numeric($profile['OUTSTANDINGBALANCE']) || (float)$profile['OUTSTANDINGBALANCE'] > 0)))
+				return 0;
+
+			$unit = strtolower((string)$profile['BILLINGPERIOD']);
+			$limits = array('day' => 365, 'week' => 52, 'month' => 12, 'year' => 1);
+			$count = (int)$profile['BILLINGFREQUENCY'];
+			if(!isset($limits[$unit]) || $count < 1 || $count > $limits[$unit] || (string)$count !== (string)$profile['BILLINGFREQUENCY'])
+				return 0;
+
+			$last = (string)$profile['LASTPAYMENTDATE'];
+			if(!preg_match('/^(\d{4})-(\d{2})-(\d{2})(?:T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\dZ)?$/D', $last, $parts)
+				|| !checkdate((int)$parts[2], (int)$parts[3], (int)$parts[1]))
+				return 0;
+			$start = strtotime(strlen($last) === 10 ? $last.' UTC' : $last);
+			if(!$start || $start > $now) return 0;
+
+			//261217.0553 Clamp Jan 31 and Feb 29 to the last day of the target month instead of rolling into the following month.
+			if($unit === 'day' || $unit === 'week')
+				$end = $start + $count * ($unit === 'week' ? 7 : 1) * 86400;
+			else
+			{
+				$date = new DateTimeImmutable('@'.$start);
+				$month = $date->setDate((int)$date->format('Y'), (int)$date->format('n'), 1)->add(new DateInterval('P'.$count.($unit === 'year' ? 'Y' : 'M')));
+				$end = $month->setDate((int)$month->format('Y'), (int)$month->format('n'), min((int)$date->format('j'), (int)$month->format('t')))->getTimestamp();
+			}
+
+			//261217.0553 A late payment must not extend access beyond an earlier scheduled boundary.
+			//261220.2256 Invalid next-billing dates cannot erase a confirmed paid interval.
+			if(!empty($profile['NEXTBILLINGDATE']) && ($next_billing = strtotime($profile['NEXTBILLINGDATE'])) !== FALSE)
+				{
+					if($next_billing <= $start) return 0; // Conflicting profile dates are not reliable evidence.
+					$end = min($end, $next_billing);
+				}
+			return $end;
+		}
+
 		/**
 		 * Auto EOT time, else NPR (next payment time).
 		 *
@@ -598,6 +640,9 @@ if(!class_exists('c_ws_plugin__s2member_utils_users'))
 		 * @param string $favor Defaults to a value of `fixed`; i.e., if a fixed EOT time is available, that is returned in favor of a next payment time.
 		 * 	You can set this to `next` if you'd like to favor a next payment time (when applicable) instead of returning a fixed EOT time.
 		 *
+		 * @param string $paypal_cancel_id 261217.0553 Only for cancellation of the current PayPal profile. May return
+		 *   a paid_through boundary without grace when no further charge is scheduled.
+		 *
 		 * @return array An associative array of EOT details; with the following elements.
 		 *
 		 * - `type` One of `fixed` (a fixed EOT time), `next` (next payment time; i.e., an ongoing recurring subscription); or an empty string if there is no EOT for the user.
@@ -605,7 +650,7 @@ if(!class_exists('c_ws_plugin__s2member_utils_users'))
 		 * - `tense` If time is now (or earlier) this will be `past`. If time is in the future, this will be `future`. If there is no time, this is an empty string.
 		 * - `debug` A string of details that explain to a developer what was returned. For debugging only.
 		 */
-		public static function get_user_eot($user_id = 0, $check_gateway = TRUE, $favor = 'fixed')
+		public static function get_user_eot($user_id = 0, $check_gateway = TRUE, $favor = 'fixed', $paypal_cancel_id = '')
 		{
 			if(!($user_id = (int)$user_id)) // Empty user ID in this call?
 				$user_id = get_current_user_id(); // Assume current user.
@@ -639,6 +684,25 @@ if(!class_exists('c_ws_plugin__s2member_utils_users'))
 				&& !c_ws_plugin__s2member_user_access::user_access_ccaps($user) // And no CCAPs either?
 			) return array('type' => 'fixed', 'time' => $last_auto_eot_time, 'tense' => $last_auto_eot_time <= $now ? 'past' : 'future',
 				'debug' => 'This is an archived/fixed EOT time recorded by s2Member; i.e., the date this customer\'s membership EOT was processed.');
+
+			//261217.0553 Only cancellation of this exact profile may recover timing without usable signup data.
+			// Keep ordinary EOT queries, reminders and the site's IPN fallback setting independent of this lookup.
+			$paypal_cancel = $paypal_cancel_id !== '';
+			if($paypal_cancel)
+			{
+				if(!$check_gateway || !$subscr_id || $paypal_cancel_id !== $subscr_id || ($subscr_gateway && $subscr_gateway !== 'paypal'))
+					return $empty_response;
+				$subscr_gateway = 'paypal';
+				if(!isset($ipn_signup_vars['subscr_id']) || (string)$ipn_signup_vars['subscr_id'] !== $subscr_id)
+					$ipn_signup_vars = array();
+				if(empty($ipn_signup_vars['txn_type']) || $ipn_signup_vars['txn_type'] !== 'subscr_signup' || empty($ipn_signup_vars['period3']))
+				{
+					//261217.0553 Preserve API routing hints only from a signup already matched to this subscription.
+					$ipn_signup_vars['s2member_ipn_signup_vars_fallback'] = '1';
+					$ipn_signup_vars['period3'] = '';
+				}
+				elseif(!isset($ipn_signup_vars['period1'])) $ipn_signup_vars['period1'] = '';
+			}
 
 			if(!$subscr_gateway || !$subscr_id || !is_array($ipn_signup_vars) || !$ipn_signup_vars)
 				return array_merge($empty_response, array('debug' => 'This user has no subscription; i.e., missing `subscr_id`, `subscr_gateway` or `ipn_signup_vars`.'));
@@ -694,6 +758,9 @@ if(!class_exists('c_ws_plugin__s2member_utils_users'))
 											break; // Try another configured PayPal API family.
 
 										$status = !empty($subscription['status']) ? strtoupper((string)$subscription['status']) : '';
+										//261217.0635 Only trust the active Checkout subscription we are about to cancel.
+										if($paypal_cancel && ((string)$subscription['id'] !== $subscr_id || $status !== 'ACTIVE'))
+											return $empty_response;
 										$next   = !empty($subscription['billing_info']['next_billing_time']) ? (string)$subscription['billing_info']['next_billing_time'] : '';
 
 										if($status && $status !== 'ACTIVE')
@@ -759,9 +826,20 @@ if(!class_exists('c_ws_plugin__s2member_utils_users'))
 										);
 										if(!($api_response = c_ws_plugin__s2member_paypal_utilities::paypal_api_response($api_args)) || !empty($api_response['__error']))
 											break; // 11592 and other profile-family misses may resolve through REST.
+										//261217.0553 Do not apply another profile's billing date to the membership being cancelled.
+										if($paypal_cancel && (empty($api_response['STATUS'])
+											|| (!empty($api_response['PROFILEID']) && (string)$api_response['PROFILEID'] !== $subscr_id)))
+											return $empty_response;
 
 										if(preg_match('/^(?:Pending|PendingProfile)$/i', $api_response['STATUS']))
 											return array_merge($empty_response, array('debug' => 'No fixed EOT, and the PayPal Pro API says the subscription for this user is currently pending changes. Unable to determine at this moment. Please try again in 15 minutes.'));
+
+										//261220.2131 A cancellation IPN can arrive after the Classic profile status changes.
+										// Use its confirmed last payment and billing interval before treating the status as unresolved.
+										if($paypal_cancel && ($paid_through = self::paypal_last_paid_term_end($api_response, $now)))
+											return array('type' => 'paid_through', 'time' => $paid_through,
+											'tense' => $paid_through <= $now ? 'past' : 'future',
+											'debug' => 'Classic PayPal profile last confirmed payment + API billing interval (status: '.(string)$api_response['STATUS'].').');
 
 										if(!preg_match('/^(?:Active|ActiveProfile)$/i', $api_response['STATUS']))
 											{
@@ -772,7 +850,17 @@ if(!class_exists('c_ws_plugin__s2member_utils_users'))
 												return array_merge($empty_response, array('debug' => 'The PayPal Pro API says this subscription is no longer active, but local signup billing terms are unavailable; refusing to guess an EOT.'));
 											}
 
-										if($api_response['TOTALBILLINGCYCLES'] > 0 && $api_response['NUMCYCLESREMAINING'] <= 0)
+										//261217.0553 Use the normal next payment whenever available. Without a local term, recover the
+										// remaining paid period separately so a final payment is not advertised as an upcoming renewal.
+										$last_cycle = !empty($api_response['TOTALBILLINGCYCLES']) && (int)$api_response['TOTALBILLINGCYCLES'] > 0
+											&& (!isset($api_response['NUMCYCLESREMAINING']) || (int)$api_response['NUMCYCLESREMAINING'] <= 0);
+										if($paypal_cancel && empty($ipn_signup_vars['period3'])
+											&& (empty($api_response['NEXTBILLINGDATE']) || $last_cycle)
+											&& ($paid_through = self::paypal_last_paid_term_end($api_response, $now)))
+											return array('type' => 'paid_through', 'time' => $paid_through, 'tense' => 'future',
+												'debug' => 'Estimated end of the last paid PayPal billing period.');
+
+										if($last_cycle)
 											{
 												if($auto_eot_time)
 													return array('type' => 'fixed', 'time' => $auto_eot_time, 'tense' => $auto_eot_time <= $now ? 'past' : 'future',
@@ -781,10 +869,9 @@ if(!class_exists('c_ws_plugin__s2member_utils_users'))
 												return array_merge($empty_response, array('debug' => 'The PayPal Pro API says this subscription has reached its last payment, but local signup billing terms are unavailable; refusing to guess an EOT.'));
 											}
 
-										if($api_response['TOTALBILLINGCYCLES'] <= 0 || $api_response['NUMCYCLESREMAINING'] > 0)
-											if($api_response['NEXTBILLINGDATE'] && ($time = strtotime($api_response['NEXTBILLINGDATE'])) > $now)
-												return array('type' => 'next', 'time' => $time, 'tense' => $time <= $now ? 'past' : 'future',
-													'debug' => 'The PayPal Pro API says this is the next payment time.');
+										if(!empty($api_response['NEXTBILLINGDATE']) && ($time = strtotime($api_response['NEXTBILLINGDATE'])) > $now)
+											return array('type' => 'next', 'time' => $time, 'tense' => $time <= $now ? 'past' : 'future',
+												'debug' => 'The PayPal Pro API says this is the next payment time.');
 
 										return array_merge($empty_response, array('debug' => 'No fixed EOT, and there are no more payments needed from this user.'));
 								}
@@ -878,5 +965,153 @@ if(!class_exists('c_ws_plugin__s2member_utils_users'))
 			}
 			return array_merge($empty_response, array('debug' => 'Payment gateway check disabled; unable to determine.'));
 		}
+
+		/**
+		 * 261221.0800 Records one unresolved cancellation EOT review, indexed by gateway and subscription ID.
+		 *
+		 * @param int $user_id User ID.
+		 * @param string $gateway Gateway code.
+		 * @param string $subscr_id Subscription ID.
+		 * @param array $details Review diagnostics.
+		 * @return array Updated review collection.
+		 */
+		public static function set_user_eot_review($user_id, $gateway, $subscr_id, $details = array())
+		{
+			$user_id = (int)$user_id;
+			$gateway = strtolower(trim((string)$gateway));
+			$subscr_id = trim((string)$subscr_id);
+			if(!$user_id || $gateway === '' || $subscr_id === '') return array();
+
+			$resource = 'auto-eot-review/'.$user_id;
+			$owner = c_ws_plugin__s2member_database::lock_acquire($resource, 30);
+			if(!is_string($owner)) return array();
+
+			try
+			{
+				wp_cache_delete($user_id, 'user_meta');
+				$reviews = get_user_option('s2member_auto_eot_review', $user_id);
+				$reviews = is_array($reviews) ? $reviews : array();
+				$existing = (!empty($reviews[$gateway][$subscr_id]) && is_array($reviews[$gateway][$subscr_id])) ? $reviews[$gateway][$subscr_id] : array();
+				$detected_at = !empty($existing['detected_at']) ? (int)$existing['detected_at'] : time();
+				$details = is_array($details) ? $details : array();
+				$details['reason'] = !empty($details['reason']) ? (string)$details['reason'] : 'eot_unresolved';
+				$details['detected_at'] = $detected_at;
+				$details['updated_at'] = time();
+				// A new notification that reaches this point is a new review incident, even for the same subscription.
+				$details['incident_id'] = sha1($user_id.'|'.$gateway.'|'.$subscr_id.'|'.$details['updated_at'].'|'.wp_generate_password(12, FALSE, FALSE));
+				if(!isset($reviews[$gateway]) || !is_array($reviews[$gateway])) $reviews[$gateway] = array();
+				$reviews[$gateway][$subscr_id] = $details;
+
+				if(c_ws_plugin__s2member_database::lock_is_owned($resource, $owner) !== TRUE) return array();
+				if(!update_user_option($user_id, 's2member_auto_eot_review', $reviews)) // `FALSE` also means unchanged; return the in-memory value while we still own the lease.
+					return $reviews;
+				return $reviews;
+			}
+			finally
+			{
+				c_ws_plugin__s2member_database::lock_release($resource, $owner);
+			}
+		}
+
+
+		/** Clears superseded EOT reviews for the same gateway after a replacement subscription is established. */
+		public static function clear_superseded_user_eot_reviews($user_id, $gateway, $current_subscr_id)
+		{
+			$user_id = (int)$user_id; $gateway = strtolower(trim((string)$gateway)); $current_subscr_id = trim((string)$current_subscr_id);
+			if(!$user_id || $gateway === '') return;
+
+			$resource = 'auto-eot-review/'.$user_id;
+			$owner = c_ws_plugin__s2member_database::lock_acquire($resource, 30);
+			if(!is_string($owner)) return;
+
+			try
+			{
+				wp_cache_delete($user_id, 'user_meta');
+				$reviews = get_user_option('s2member_auto_eot_review', $user_id);
+				if(!is_array($reviews) || empty($reviews[$gateway]) || !is_array($reviews[$gateway])) return;
+				foreach(array_keys($reviews[$gateway]) as $_subscr_id) if((string)$_subscr_id !== $current_subscr_id) unset($reviews[$gateway][$_subscr_id]);
+				if(empty($reviews[$gateway])) unset($reviews[$gateway]);
+
+				if(c_ws_plugin__s2member_database::lock_is_owned($resource, $owner) !== TRUE) return;
+				if($reviews) update_user_option($user_id, 's2member_auto_eot_review', $reviews); else delete_user_option($user_id, 's2member_auto_eot_review');
+			}
+			finally
+			{
+				c_ws_plugin__s2member_database::lock_release($resource, $owner);
+			}
+		}
+
+		/** Clears one subscription from EOT review, deleting the user option when no reviews remain. */
+		public static function clear_user_eot_review($user_id, $gateway = '', $subscr_id = '')
+		{
+			$user_id = (int)$user_id;
+			if(!$user_id) return;
+			$gateway = strtolower(trim((string)$gateway));
+			$subscr_id = trim((string)$subscr_id);
+
+			$resource = 'auto-eot-review/'.$user_id;
+			$owner = c_ws_plugin__s2member_database::lock_acquire($resource, 30);
+			if(!is_string($owner)) return;
+
+			try
+			{
+				wp_cache_delete($user_id, 'user_meta');
+				$reviews = get_user_option('s2member_auto_eot_review', $user_id);
+				if(!is_array($reviews)) return;
+				if($gateway !== '' && $subscr_id !== '' && isset($reviews[$gateway][$subscr_id]))
+				{
+					unset($reviews[$gateway][$subscr_id]);
+					if(empty($reviews[$gateway])) unset($reviews[$gateway]);
+				}
+				else if($gateway === '' && $subscr_id === '') $reviews = array();
+
+				if(c_ws_plugin__s2member_database::lock_is_owned($resource, $owner) !== TRUE) return;
+				if($reviews) update_user_option($user_id, 's2member_auto_eot_review', $reviews);
+				else delete_user_option($user_id, 's2member_auto_eot_review');
+			}
+			finally
+			{
+				c_ws_plugin__s2member_database::lock_release($resource, $owner);
+			}
+		}
+
+
+		/** Records a subscription notification review without changing membership access. */
+		public static function set_user_subscription_review($user_id, $gateway, $subscr_id, $details = array())
+		{
+			$user_id = (int)$user_id; $gateway = strtolower(trim((string)$gateway)); $subscr_id = trim((string)$subscr_id);
+			if(!$user_id || $gateway === '' || $subscr_id === '') return array();
+			$reviews = get_user_option('s2member_subscription_review', $user_id); $reviews = is_array($reviews) ? $reviews : array();
+			$details = is_array($details) ? $details : array(); $details['updated_at'] = time();
+			$details['incident_id'] = sha1($user_id.'|'.$gateway.'|'.$subscr_id.'|'.$details['updated_at'].'|'.wp_generate_password(12, FALSE, FALSE));
+			if(empty($reviews[$gateway]) || !is_array($reviews[$gateway])) $reviews[$gateway] = array();
+			$reviews[$gateway][$subscr_id] = $details;
+			update_user_option($user_id, 's2member_subscription_review', $reviews); return $reviews;
+		}
+
+
+		/** Clears one stored subscription-notification review. */
+		public static function clear_user_subscription_review($user_id, $gateway, $subscr_id)
+		{
+			$user_id = (int)$user_id; $gateway = strtolower(trim((string)$gateway)); $subscr_id = trim((string)$subscr_id);
+			$reviews = $user_id ? get_user_option('s2member_subscription_review', $user_id) : array();
+			if(!is_array($reviews) || $gateway === '' || $subscr_id === '' || !isset($reviews[$gateway][$subscr_id])) return;
+			unset($reviews[$gateway][$subscr_id]); if(empty($reviews[$gateway])) unset($reviews[$gateway]);
+			if($reviews) update_user_option($user_id, 's2member_subscription_review', $reviews); else delete_user_option($user_id, 's2member_subscription_review');
+		}
+
+		/** Returns the newest unresolved EOT review for display. */
+		public static function latest_user_eot_review($user_id)
+		{
+			$reviews = get_user_option('s2member_auto_eot_review', (int)$user_id);
+			$latest = array();
+			if(!is_array($reviews)) return $latest;
+			foreach($reviews as $gateway => $subscriptions)
+				if(is_array($subscriptions)) foreach($subscriptions as $subscr_id => $details)
+					if(is_array($details) && (empty($latest) || (int)$details['updated_at'] > (int)$latest['updated_at']))
+						$latest = array_merge($details, array('gateway' => (string)$gateway, 'subscr_id' => (string)$subscr_id));
+			return $latest;
+		}
+
 	}
 }

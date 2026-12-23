@@ -3,9 +3,9 @@
 Plugin Name: s2Member Framework
 Plugin URI: https://s2member.com/
 Tags: membership, content restriction, paid subscriptions, members only, paid access
-Version: 261212
-Stable tag: 261212
-Tested up to: 7.3-alpha-66005
+Version: 261223
+Stable tag: 261223
+Tested up to: 7.3-alpha-66099
 Requires at least: 4.2
 Requires PHP: 5.6.2
 Tested up to PHP: 8.5.9
@@ -176,11 +176,61 @@ Please see: <http://s2member.com/r/translations/>
 
 == Upgrade Notice ==
 
-= v261212 =
+= v261223 =
 
 (SECURITY RELEASE) UPGRADE IMMEDIATELY.
 
 == Changelog ==
+
+= v261223 =
+
+- (Pro) **Enhancement:** s2Member can now create, configure and test Stripe webhooks directly from its Stripe Options page, or use an existing webhook. Once configured, automatic maintenance periodically verifies the webhook and adds missing required events, including new events required by new s2Member Pro releases. Existing event selections and webhook API versions are preserved. Site owners are notified of credential failures, insufficient permissions and other configuration issues that require their attention, while temporary connectivity failures are retried automatically. The manual configuration test verifies the webhook without modifying it. Automatic maintenance can be disabled if preferred. Thanks to SimArchitect for his feedback and testing.
+
+- (Framework & Pro) **Improvement:** Protected API keys, passwords and other integration credentials in s2Member's administration pages against accidental changes caused by browser autofill and password managers. These fields are now read-only by default and can be unlocked using an edit button. Sensitive credentials remain masked until unlocked, while public identifiers remain visible. Thanks to SimArchitect for reporting this issue and helping test the improvements.
+
+- (Framework) **Improvement:** s2Member now periodically verifies configured PayPal Checkout webhooks in both live and sandbox environments and automatically adds missing required events, including new events required by future releases. Existing event selections are preserved, and webhook identity checks help prevent accidental changes to another site's webhook. Site owners are notified if maintenance requires their attention and can disable automatic maintenance if preferred.
+
+- (Framework & Pro) **Improvement:** Standardized webhook configuration and maintenance across Stripe and PayPal Checkout so they use consistent required-event lists for automatic configuration, periodic verification, and manual configuration instructions. This helps keep webhook requirements synchronized as s2Member adds support for new payment events.
+
+- (Framework) **Fix:** The manual PayPal Checkout webhook configuration instructions omitted two supported payment notification events. The instructions now use the same event list as automatic webhook configuration, ensuring that they remain up-to-date.
+
+- (Framework & Pro) **Fix:** Cancelling a PayPal subscription could cause a member to lose access prematurely when the original subscription details were missing or incomplete. s2Member now uses available PayPal billing information to recover the member's paid-through date when possible, including after the recurring payment profile has been cancelled. Thanks to Cheryl for reporting this.
+
+- (Framework & Pro) **Fix:** When a reliable EOT Time cannot be determined after a subscription cancellation, s2Member now preserves the member's existing access and flags the account for administrator review instead of assigning an unreliable EOT Time that could cause access to be removed prematurely.
+
+- (Framework) **Improvement:** When replacing an existing PayPal Checkout subscription, s2Member now preserves the member's paid-through date from the previous subscription before cancelling it, helping ensure that already-paid access is retained during the transition to the new subscription.
+
+- (Framework & Pro) **Improvement:** Added administrator notices and an End-of-Term Review filter to the Users list to help identify and resolve cases where a reliable EOT Time could not be determined after subscription cancellation.
+
+- (Framework & Pro) **Improvement:** Added more detailed subscription cancellation diagnostics, including how a member's EOT Time was determined or why it could not be determined reliably.
+
+- (Framework & Pro) **Improvement:** Added administrator notices and a Subscription Review filter to the Users list to help identify members whose subscription metadata may be incomplete or whose payment gateway notifications require administrator attention.
+
+- (Framework & Pro) **Improvement:** Added Subscription Review detection and an administrator notice for members with subscription IDs but missing IPN Signup Vars, recommending the signup-variable fallback when appropriate to help avoid missing events related to these subscriptions.
+
+- (Framework & Pro) **Improvement:** Added administrator notifications for payment gateway events that could not be processed because their custom value was missing or contained a different domain, but potentially correspond to existing members. This helps identify notification processing issues with imported subscriptions, subscriptions created outside s2Member, and subscriptions created before a domain change.
+
+- (Framework & Pro) **Improvement:** Added Registration Date, Login Count, and Last Login Time to the s2Member section in the user profile editor, making this account activity information available while reviewing an individual member.
+
+- (Pro) **Fix:** In rare cases, new members completing a Stripe subscription checkout could see an account-processing message instead of being redirected to the configured success page because browser and webhook processing overlapped. s2Member now waits briefly for the membership update to complete and recovers the successful checkout response and redirect URL.
+
+- (Pro) **Fix:** When a logged-in member upgrades through Stripe, checkout now waits briefly for the upgrade to finish before showing a success message. This prevents checkout from trying to cancel the old subscription or update mailing lists a second time.
+
+- (Framework & Pro) **Fix:** Closed a remaining checkout recovery race where overlapping requests could replace a saved successful checkout response or redirect URL with an outdated pending result.
+
+- (Framework) **Fix:** New members signing up through Stripe Pro-Forms could occasionally receive a welcome email showing the Level 0 label while payment confirmation for the higher membership level was still pending. The welcome email now reflects the membership they signed up for. Thanks to Gerard for reporting it. See [thread #13644](https://f.wpsharks.com/t/13644).
+
+- (Framework) **Fix:** Restored Custom Registration/Profile Field replacement codes in Modification and Capability Confirmation Emails. A regression introduced in v261110 could cause custom field values to appear blank in email recipients, subjects and messages. Thanks to Bob for reporting it. See [thread #13872](https://f.wpsharks.com/t/13872).
+
+- (Framework & Pro) **Improvement:** New User Admin emails and EOT Reminders now handle custom profile field replacement codes consistently with membership and capability confirmation emails. Custom fields used to address emails can supply a name or a single email address. s2Member also validates individual recipient addresses before sending, so an invalid address won't prevent other valid recipients from receiving their emails.
+
+- (Pro) **Improvement:** Further optimized the bundled Stripe PHP SDK, reducing its size and loading individual classes only when needed instead of loading the entire SDK at once. This reduces unnecessary PHP processing and memory usage without removing SDK functionality. Thanks to TJ for bringing this to my attention. See [thread #13868](https://f.wpsharks.com/t/13868).
+
+- (Pro) **Improvement:** Clarified error #0003 in the s2Member Pro updater. When update information could not be retrieved, the error incorrectly suggested that the username or license key was necessarily invalid, even when the cause could be a temporary connection problem or an incomplete response from the update server. Thanks to TJ for bringing this to my attention. See [thread #13868](https://f.wpsharks.com/t/13868).
+
+- (Pro) **Fix:** Incomplete custom tax rules could generate PHP warnings or override valid tax rates. Stripe, PayPal and Authorize.Net Pro-Forms now ignore tax configuration lines missing the required separator.
+
+- (Framework) **Fix:** Resetting individual or all IP restrictions could incorrectly report success when a database operation failed. s2Member now reports whether the reset actually succeeded.
 
 = v261212 =
 
@@ -210,7 +260,7 @@ Please see: <http://s2member.com/r/translations/>
 
 - (Pro) **Improvement:** Expanded Stripe API logging with SDK and API versions, request IDs, and more detailed payment failure and authentication information, making checkout problems easier to investigate. Consolidated Stripe checkout diagnostics into the Stripe API log and improved the concealment of sensitive credentials.
 
-- (Pro) **Enhancement:** The `rs` (Regular Start) shortcode attribute was limited to one regular billing period. It now allows longer initial periods beyond regular billing periods, subject to each gateway's supported limits: up to 730 days for Stripe and 365 days for PayPal and Authorize.Net.
+- (Pro) **Enhancement:** The `rs` (Regular Start) shortcode attribute was limited to one regular billing period. It now allows longer initial periods, subject to each gateway's supported limits: up to 730 days for Stripe and 365 days for PayPal and Authorize.Net.
 
 - (Pro) **Enhancement:** Improved automatic proration for calendar-based subscriptions using the `rs` (Regular Start) shortcode attribute. Refined the calculation and rounding of initial charges to provide more consistent pricing across months of different lengths, leap years, and other calendar edge cases.
 
