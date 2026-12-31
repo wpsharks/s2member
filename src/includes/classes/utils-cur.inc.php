@@ -31,7 +31,8 @@ if(!class_exists('c_ws_plugin__s2member_utils_cur'))
 		/**
 		 * Currency converter.
 		 *
-		 * Uses the Google currency conversion API.
+		 * Uses European Central Bank reference rates, hosted by AllRatesToday.
+		 * Covers about 30 currencies. No API key needed.
 		 *
 		 * @package s2Member\Utilities
 		 * @since 3.5
@@ -46,8 +47,10 @@ if(!class_exists('c_ws_plugin__s2member_utils_cur'))
 		{
 			if(is_numeric($a) && strlen($from) === 3 && strlen($to) === 3)
 			{
-				$regex    = '/\<span\s+class\s*\=\s*(?:["\'])?bld(?:["\'])?\s*\>(?P<conversion>[0-9.]+)\s+'.preg_quote($to, '/').'\s*\<\/span\>/i';
-				$endpoint = 'http://www.google.com/finance/converter?a='.urlencode($a).'&from='.urlencode($from).'&to='.urlencode($to);
+				if(strcasecmp($from, $to) === 0)
+					return number_format((float)$a, 2, '.', '');
+
+				$endpoint = 'https://allratestoday.com/api/compat/exchangerate-host/convert?amount='.urlencode($a).'&from='.urlencode($from).'&to='.urlencode($to);
 
 				$prefix    = 's2m_cur'; // Transient prefix.
 				$transient = $prefix.md5('s2member_cur_convert_'.$endpoint);
@@ -57,8 +60,8 @@ if(!class_exists('c_ws_plugin__s2member_utils_cur'))
 					$response  = c_ws_plugin__s2member_utils_urls::remote($endpoint);
 					set_transient($transient, $response, DAY_IN_SECONDS / 2);
 				}
-				if($response && preg_match($regex, $response, $m))
-					return number_format((float)$m['conversion'], 2, '.', '');
+				if($response && ($data = json_decode($response, true)) && isset($data['result']) && is_numeric($data['result']))
+					return number_format((float)$data['result'], 2, '.', '');
 			}
 			return ''; // Default return value.
 		}
